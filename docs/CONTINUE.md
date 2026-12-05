@@ -1,5 +1,13 @@
 # Continue here
 
+**2026-12-05 (issue #4, proposal only):** Wrote PLAN §8 "Sequence flows: proposal": five new
+looping moves — A standing knee circles, B standing hip circles (left out for osteoporosis),
+C neck half circles (no backward rolls), D standing ankle circles and E wrist circles (D and E
+need a new sideways ankle/wrist value on the figure first) — plus an optional "play the loop in
+reverse" engine change. No code, poses, cues or voice clips changed. **Waiting on the owner:**
+which of A–E (if any) to build, and whether to add the reverse-direction loop. Checks: docs only;
+the burner's gate runs the unit tests.
+
 **2026-12-05 (issue #3, PLAN §8.7):** Progress now shows a small **"Weekly goal met"** note when
 a muscle side reaches this week's goal, e.g. "Hamstrings: both sides" or "Calves: left side".
 It's plain text in a small card above Weekly goals: no confetti, no exclamation marks, no streak
@@ -219,7 +227,8 @@ Owner said 2026-11-19: they're using the app and will give feedback when ready.
 2. Owner feedback round from using the app; owner reviews of the new moves (see Owner actions).
 3. Goals tuning (PLAN §8.7): "goal met" moment (built 2026-12-05, needs an emulator look),
    optional foam-rolling toggle (not decided).
-4. More sequence flows where they'd help (e.g. hip circles, ankle circles) — propose first.
+4. More sequence flows where they'd help — **proposed** in PLAN §8 "Sequence flows: proposal";
+   waiting for the owner to pick which to build.
 5. Before release (§8.8): clinical review of health conditions (blocks release), screenshots and
    store graphics, content rating, foreground-service declaration, `bundleRelease` with the upload key.
 

@@ -324,3 +324,37 @@ list mode for screen readers, last-week toggle.
 8.3 finished: back-scratch reach and neck turn. 8.5: sequence flows (circles) and thread the
 needle's planted hand; forearm rotation was done in D-042. 8.6: `RECEIVE_BOOT_COMPLETED`
 approved and used. Left from §8: 8.1 (owner's phone pass), 8.7 and 8.8.
+
+### Sequence flows: proposal (agent, 2026-12-05) — **proposal awaiting the owner**
+Nothing here is built or approved. It answers CONTINUE.md "Next" item 4 (GitHub issue #4).
+
+**What a sequence flow is (verified in code):** `Motion.sequence` (D-043, used only by
+`arm_circles`) loops `stretch` → each sequence pose → back to `stretch` along a smooth curve. It
+always loops the **same way round**; there is no "switch direction" in the engine, so a cue like
+arm circles' "Halfway through, switch direction" is voice-only (the figure keeps one direction).
+
+**Today's 12 flowing moves:** cat-cow, torso turns, side reaches, lunge with reach, side leg
+swings, leg swings, hip hinge, ankle rocks, ankle pumps, neck nods, arm swings, arm circles. All
+except arm circles are genuine back-and-forth moves, so turning them into sequences would not
+help; the proposals below are **new moves** that add to them.
+
+**Recommendation:** build A–C first (the figure can already show them), then decide on D–E,
+which need one small figure addition. Each new move follows ADDING_STRETCHES.md (pose-preview,
+cues checked against EVIDENCE §11, voice clips, REVIEW_LOG "Not reviewed"). Angles below are
+starting guesses to tune in Pose Studio, not tested values.
+
+| | Move (suggested key) | Why a sequence helps | Adds to | Keyframes (stretch → sequence…) | Safety filters | Sources |
+|---|---|---|---|---|---|---|
+| A | **Standing knee circles** (`knee_circles`), sided, Standing, level 1, primary deep hip rotators, secondary glutes / inner thigh. Hold something steady. | Moves the hip through forward, out and back in one loop; leg swings and side leg swings each cover one direction only. | `leg_swings`, `side_leg_swings` (warm-up partner for the deep-hip holds, which are all floor moves today) | 1 knee lifted in front (`nearHip` ~80, `nearKnee` ~90) → 2 knee opened out (`nearLegOut` ~40, `nearLegTurn` ~40) → 3 knee lowered at the side (`nearHip` ~20, `nearLegOut` ~25) → 4 foot back under the hip | Standing, so passes no floor / no kneeling. No spine rounding or twist, so allowed with osteoporosis. Level 1, so offered in pregnancy and hypermobility; cue "small, controlled circles" and support for balance. | S3, S4, S5 (dynamic moves in a warm-up, as for the other flowing moves) |
+| B | **Standing hip circles** (`hip_circles`), not sided, Standing, level 1, primary lower back, secondary obliques. Hands on hips. | This is the "hip circles" the owner named; a two-point flow can't draw a circle. | `cat_cow` (the only lower-back flow, and it needs the floor) | 1 lean slightly forward (`torso` ~170, `spine` ~6) → 2 lean to the near side (`sideBend` ~12) → 3 lean slightly back (`spine` ~−6) → 4 lean to the far side (`sideBend` ~−12) | Repeated spine rounding: set `spinalFlexion = true`, so it's **left out for osteoporosis** (EVIDENCE §9). Standing, level 1: passes no floor, pregnancy and hypermobility; cue "small circles, never push to the end". The figure can't slide the pelvis, so the drawing shows the upper body circling; owner to judge if that reads well. | S3, S4, S5; S32/S33 for the osteoporosis exclusion |
+| C | **Neck half circles** (`neck_half_circles`), not sided, Standing, level 1, primary neck. | A smooth chin-down arc from one shoulder to the other links neck nods and ear-to-shoulder. Half circles only: **no head rolls backwards** (an editorial choice, not from a source in our library). | `neck_nods`, `neck_side_bend` | 1 chin down centre (`head` ~−28) → 2 chin down toward the near shoulder (`head` ~−18, `headTilt` ~25) → 3 back through centre (`head` ~−28) → 4 toward the far shoulder (`head` ~−18, `headTilt` ~−25). The loop returns through centre, so it never goes behind. | Standing, no spine rounding: passes every filter. Hypermobility: keep it small and slow. | S3 (as for neck nods); "no backward rolls" marked Editorial |
+| D | **Standing ankle circles** (`ankle_circles`), sided, Standing, level 1, primary shins & ankles, secondary calves. Toes lightly touching the floor or foot just lifted, holding support. | Draws a circle with the foot; ankle pumps only point and flex. Standing means it is **offered with "no floor"**, which excludes ankle pumps (it's seated). | `ankle_pumps`, `ankle_rocks` | Needs a **new sideways ankle value** (foot tips in/out); the figure only has `nearAnkle` (point/flex) today. Then: 1 toes pointed → 2 foot tipped in → 3 toes up → 4 foot tipped out. | Standing: passes no floor / no kneeling, osteoporosis. Level 1: offered in pregnancy and hypermobility; cue balance support. | S3, S4, S5 |
+| E | **Wrist circles** (`wrist_circles`), not sided, Standing, level 1, primary forearms & wrists. | A quick warm-up circle to go with the three wrist holds (D-040), which are all holds today. | Wrist moves (D-040) | Needs the same kind of **new sideways wrist value** (hand tips toward thumb / little finger); today the figure has `nearWrist` (bend) and `nearPalm` (turn) only. Then: 1 hand bent down → 2 tipped to thumb side → 3 bent back → 4 tipped to little-finger side. | Standing: passes every filter. | S3, S4, S5 |
+
+**Not proposed, and why:** full head rolls (tip the head back; left out by choice, as above);
+shoulder rolls (the figure has no shoulder shrug, so it would look like nothing is happening);
+turning any existing two-point flow into a sequence (they are back-and-forth by design).
+
+**Possible small engine addition (only if wanted):** let a sequence flow play its loop in
+reverse for the second half, so the figure matches "switch direction" cues (arm circles and any
+of A–E). That's a code change to `figure/Motion.kt` with unit tests; no new dependency.

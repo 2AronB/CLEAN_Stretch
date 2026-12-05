@@ -119,7 +119,11 @@ class RunService : Service() {
                 builder.setShowWhen(false)
             }
             if (!e.finished) {
-                builder.addAction(action(context, ACTION_TOGGLE, if (e.paused) "Resume" else "Pause", R.drawable.ic_play))
+                // Distinct icons so the action reads correctly where Android shows icons, not labels.
+                builder.addAction(
+                    if (e.paused) action(context, ACTION_TOGGLE, "Resume", R.drawable.ic_play)
+                    else action(context, ACTION_TOGGLE, "Pause", R.drawable.ic_pause),
+                )
                 builder.addAction(action(context, ACTION_SKIP, "Skip", R.drawable.ic_skip_next))
             }
             return builder.build()

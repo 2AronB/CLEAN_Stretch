@@ -17,7 +17,8 @@ Play policy pages. Nothing here is legal advice.
 | Accessibility pass (screen reader, large text, touch targets) | Code audit done (icon buttons labelled, pause button labelled); **TalkBack + largest font size on a device to do** |
 | Dependency and SDK updates (lint warnings) | Done 2026-11-13: Gradle 9.9.1, Compose BOM 2026.09.00, Activity 1.13.0, Room 2.8.5, compile/target SDK 37; lint shows no warnings |
 | Foreground service declaration (Play Console → App content) | **Draft for owner review** (§7): "media playback" type, for spoken cues while a routine runs with the screen off (D-037). Video shot list drafted (§7.4); video not recorded yet |
-| Privacy policy published at a public URL | To do (draft below) |
+| Privacy policy published at a public URL | Page ready: `docs/privacy.html` (same text as §3). Owner: replace `CONTACT_ADDRESS`, then publish it (e.g. GitHub Pages from `docs/`) and paste the URL into Play Console |
+| Version for first release | Set 2026-12-05: `versionName` 1.0.0, `versionCode` 4 (each later upload needs a higher code) |
 | Data safety form | Draft below |
 | Health apps declaration | Draft below |
 | Store listing text, screenshots, icon, feature graphic | Draft text below; images to do |
@@ -72,6 +73,8 @@ Play policy pages. Nothing here is legal advice.
 > you.
 >
 > **Contact:** [owner to add a contact address]. Last updated: [date].
+
+Publishable copy: `docs/privacy.html` (keep the two in step).
 
 ## 4. Data safety form (draft answers)
 

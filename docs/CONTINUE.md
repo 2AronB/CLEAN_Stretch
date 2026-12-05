@@ -1,5 +1,17 @@
 # Continue here
 
+**2026-12-05 (release polish, PLAN §8.8):** The "routine in progress" notification now shows a
+**pause icon** (two bars, new `ic_pause.xml`) on its Pause button and the play icon only on
+Resume; before, both used the play icon. Version is now **1.0.0, versionCode 4**. Added
+**`docs/privacy.html`**, a plain standalone page with the §3 privacy policy text, dated
+5 December 2026, with `CONTACT_ADDRESS` as the placeholder.
+- **Waiting on the owner:** pick a contact address, replace `CONTACT_ADDRESS`, and publish the
+  page (GitHub Pages serving `docs/` is one free option) — publishing is the owner's step.
+- **Not seen yet (emulator):** the notification's Pause/Resume icons on a real Android screen.
+- **Checks:** Gradle could not be run in this session (the sandbox blocked it), so tests, build
+  and lint were **not** run by the agent; the burner's gate runs the unit tests afterwards. No new
+  test (an icon choice has nothing to unit-test).
+
 **2026-12-05 (issue #5, PLAN §8.8, docs only):** Drafted the Play **foreground service
 declaration** and a 30–60 s **video shot list** in `docs/PLAY_RELEASE.md` §7; the checklist row
 now says "Draft for owner review". Each claim was checked by reading the manifest,
@@ -45,7 +57,7 @@ this test-only change.
 foam rolling), S9 (range-of-motion checks, now 9), a 3D figure, 77 moves (every muscle has at
 least three main moves, D-043), the catalog split by body
 area with an owner review log, and **routines that keep running with the screen off** (D-037).
-Version `0.3.0-first-release-slices` (versionCode 3), database v6, compile/target SDK 37.
+Version `0.3.0-first-release-slices` (versionCode 3; now 1.0.0 / 4 since 2026-12-05), database v6, compile/target SDK 37.
 99 JVM tests pass; lint shows no errors (2 "newer version available" warnings). Pushed to https://github.com/2AronB/CLEAN_Stretch.
 
 The day-by-day log, with every check that was run, is in `docs/HISTORY.md`. Decisions are in

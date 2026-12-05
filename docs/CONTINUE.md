@@ -1,5 +1,11 @@
 # Continue here
 
+**2026-12-05:** Added one catalog JVM test for unique move names and for repeated cue lines
+within each move, ignoring case and surrounding whitespace. It found no duplicates. All 100
+tests passed with the local Gradle 9.9.1 distribution and temporary cache directories because the
+wrapper's default cache path was not writable in the sandbox. No manual checks are pending for
+this test-only change.
+
 **State on 2026-11-20 (D-046):** every first-release slice (S0–S7) exists, plus S8 (strengthen and
 foam rolling), S9 (range-of-motion checks, now 9), a 3D figure, 77 moves (every muscle has at
 least three main moves, D-043), the catalog split by body

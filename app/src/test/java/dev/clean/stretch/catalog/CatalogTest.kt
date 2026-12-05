@@ -18,6 +18,23 @@ class CatalogTest {
     }
 
     @Test
+    fun moveNamesAreUniqueAndNoMoveRepeatsACue() {
+        val duplicates = buildList {
+            all.groupBy { it.name.trim().lowercase() }.forEach { (name, moves) ->
+                if (moves.size > 1) {
+                    add("Move name '$name' is shared by ${moves.joinToString { it.key }}")
+                }
+            }
+            all.forEach { move ->
+                move.cues.groupingBy { it.trim().lowercase() }.eachCount().forEach { (cue, count) ->
+                    if (count > 1) add("${move.key} repeats cue '$cue'")
+                }
+            }
+        }
+        assertTrue(duplicates.joinToString("\n"), duplicates.isEmpty())
+    }
+
+    @Test
     fun everyMoveLivesInItsAreaFileAndIsListedOnce() {
         val files = mapOf(
             Region.Neck to NeckMoves.all, Region.Shoulders to ShoulderMoves.all, Region.Arms to ArmMoves.all, Region.Back to BackMoves.all,

@@ -1,5 +1,15 @@
 # Continue here
 
+**2026-12-05 (issue #5, PLAN §8.8, docs only):** Drafted the Play **foreground service
+declaration** and a 30–60 s **video shot list** in `docs/PLAY_RELEASE.md` §7; the checklist row
+now says "Draft for owner review". Each claim was checked by reading the manifest,
+`run/RunService.kt`, `run/RunSession.kt` and `ui/Cues.kt` (table in §7.1). No app code changed.
+- **Waiting on the owner:** review the draft answers (§7.2) and the observations in §7.3 (the
+  service keeps running while paused; with voice *and* chimes off it runs without sound).
+- **Not done / pending manual checks:** nothing was watched on an emulator; do a dry run of the
+  shot list before recording, then record and upload the video.
+- **Checks:** docs only; the burner's gate runs the unit tests.
+
 **2026-12-05 (issue #4, proposal only):** Wrote PLAN §8 "Sequence flows: proposal": five new
 looping moves — A standing knee circles, B standing hip circles (left out for osteoporosis),
 C neck half circles (no backward rolls), D standing ankle circles and E wrist circles (D and E

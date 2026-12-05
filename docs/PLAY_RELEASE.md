@@ -16,7 +16,7 @@ Play policy pages. Nothing here is legal advice.
 | Catalog wording review (owner) | To do |
 | Accessibility pass (screen reader, large text, touch targets) | Code audit done (icon buttons labelled, pause button labelled); **TalkBack + largest font size on a device to do** |
 | Dependency and SDK updates (lint warnings) | Done 2026-11-13: Gradle 9.9.1, Compose BOM 2026.09.00, Activity 1.13.0, Room 2.8.5, compile/target SDK 37; lint shows no warnings |
-| Foreground service declaration (Play Console → App content) | To do: "media playback" type, for spoken cues while a routine runs with the screen off (D-037). Play may ask for a short video of the feature |
+| Foreground service declaration (Play Console → App content) | **Draft for owner review** (§7): "media playback" type, for spoken cues while a routine runs with the screen off (D-037). Video shot list drafted (§7.4); video not recorded yet |
 | Privacy policy published at a public URL | To do (draft below) |
 | Data safety form | Draft below |
 | Health apps declaration | Draft below |
@@ -113,3 +113,113 @@ count you down, and a simple animated figure shows each move.
 Stretch is a CLEAN app: no ads, no trackers, no accounts, no subscriptions and no internet
 permission. Everything stays on your phone. Sources are credited in the app. Stretch is not
 medical advice.
+
+## 7. Foreground service declaration (draft, issue #5)
+
+**Status: draft for the owner to review. Not submitted.** The Play Console form asks, for each
+foreground service type the app declares, what the user-visible feature is, why it can't wait or
+be paused, and (sometimes) for a link to a short video. Check the exact questions in the live
+form (Play Console → App content → Foreground service permissions) before answering; the
+wording below is ours, not Google's.
+
+### 7.1 What the code does (checked 2026-12-05 against `main`)
+
+Every claim in §7.2 is backed by one of these. "Verified" here means read in the code, not
+watched on a device.
+
+| Claim | Where it was checked |
+|---|---|
+| One foreground service, `RunService`, not exported, type `mediaPlayback` | `app/src/main/AndroidManifest.xml` lines 39–40 (`<service android:name=".run.RunService" android:exported="false" android:foregroundServiceType="mediaPlayback" />`) |
+| Permissions `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `WAKE_LOCK` | `AndroidManifest.xml` lines 9–11 |
+| Started with type media playback (Android 10+) | `run/RunService.kt` line 38: `startForeground(..., ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)` |
+| Started only when the user starts a routine | `run/RunSession.kt` `start()` (line 63, `RunService.start(app)`), called from `ActiveRun.obtain` when the player opens a routine |
+| What plays in the background: recorded voice clips for each step, a 3-2-1 tick, an end-of-hold chime (plus a vibration between steps) | `ui/Cues.kt`: `say()` plays a bundled clip with `MediaPlayer` (falls back to the phone's offline text-to-speech if a clip is missing); `tick()` / `chime()` use `ToneGenerator` on the music stream; called from `RunSession.perform()` |
+| Notification: channel "Routine in progress" (low importance, no badge); title = current stretch (and side), text = "Get into position" / "Holding" / "Paused" / "Routine complete"; live countdown while running; **Pause / Resume** and **Skip** buttons; tapping it opens the app | `run/RunService.kt` `build()` lines 83–126 |
+| Notification refreshes on every step change, pause or skip | `RunService.update()`, called from `RunSession.act()` and `perform()` |
+| Stops when the routine finishes (about 6 s later, so the "complete" line can play) | `RunSession.perform()` → `RunEvent.Finished` → `RunService.stop(app)` after `FINISH_GRACE_MS = 6_000` |
+| Stops when the user ends the routine early (End button or system Back) | `RunSession.end()` → `close()` → `RunService.stop(app)` |
+| Stops when the app is swiped away from Recents | `RunService.onTaskRemoved()` closes the session and calls `stopSelf()` |
+| Stops itself if there is no routine running | `RunService.onStartCommand()` lines 32–35 |
+| Wake lock: partial only, held while a step is running, released on pause and at the end, and re-armed with a 10-minute timeout | `run/RunSession.kt` `holdWakeLock()` / `releaseWakeLock()`, `WAKE_TIMEOUT_MS` |
+| No network: there is no `INTERNET` permission | `AndroidManifest.xml` (see §2) |
+
+### 7.2 Draft answers
+
+**Which foreground service type(s) does the app use?**
+Media playback (`FOREGROUND_SERVICE_MEDIA_PLAYBACK`). No other types.
+
+**Describe the feature that uses it (user-visible):**
+> Stretch runs guided stretching routines hands-free. While a routine plays, the app speaks each
+> step out loud ("left side, hold for 30 seconds"), plays a short countdown and a chime when a
+> hold ends, so the user can follow along without looking at the phone. Many users lock the
+> screen or put the phone down while they stretch. The foreground service keeps the spoken
+> cues and the timer playing while the screen is off or another app is open.
+
+**Why does it need to run as a foreground service, and why media playback?**
+> The feature is audio the user asked for and is actively listening to: the voice and chimes
+> that guide the routine. If the system paused or delayed the app when the screen turned off,
+> the voice would stop mid-routine and the timing of each hold would be wrong. The service only
+> plays the app's own bundled audio clips and tones (and, if a clip is missing, the phone's
+> offline text-to-speech). It does no downloading, syncing or network work; the app has no
+> internet permission.
+
+**What does the user see while it runs?**
+> A "Routine in progress" notification for as long as the routine runs. It shows the current
+> stretch and side, what to do now ("Get into position", "Holding", "Paused"), a live countdown,
+> and **Pause** and **Skip** buttons. Tapping the notification returns to the routine screen.
+
+**When does it start and stop?**
+> It starts only when the user starts a routine. It stops when the routine finishes (a few
+> seconds later, after the closing line is spoken), when the user ends the routine early, or
+> when the user swipes the app away from Recents. It never starts by itself, at boot, or from
+> the daily reminder.
+
+**What happens if the user denies it / it can't start?**
+> The routine still runs while the screen is on. If Android refuses to start the service, the
+> app logs it and carries on in the foreground only (`RunService.start()` catches the failure).
+
+### 7.3 Things the owner should know before submitting (agent observations, not decisions)
+
+- **Pausing keeps the service running.** While a routine is paused, the notification stays (with
+  **Resume** and **Skip**) and no audio plays; the wake lock is released. This is so the user can
+  resume from the lock screen. A reviewer may ask about it; the answer is that the user chose to
+  pause the audio they are listening to, as with any media app.
+- **If the user has turned off both voice and chimes in Settings,** the service still runs during
+  a routine but plays no sound (only the vibration and the notification countdown). Media
+  playback might then not describe it well. Options for the owner, if a reviewer raises it: say
+  so in the declaration, or later change the app so it doesn't start the service when both are
+  off. **Nothing changed now** (this issue is docs only).
+- The app doesn't use a media session (no lock-screen media controls) or request audio focus.
+  The mediaPlayback type doesn't strictly require either as far as the agent knows, but this is
+  an **assumption** — check current Android and Play guidance.
+- On Android 13+, if notifications are not allowed, the service still runs but the notification
+  doesn't show in the shade (see §2). Record the video with notifications allowed.
+- The Pause and Resume buttons use the same play icon (`R.drawable.ic_play`); the labels differ.
+  Cosmetic only, noted for a later polish pass.
+
+### 7.4 Video shot list (draft, 30–60 s, record on the emulator)
+
+Record with the emulator's screen recorder (Extended controls → Record and play, or
+`adb shell screenrecord`). Use a test profile that has already finished setup, notifications
+allowed, voice and chimes **on** in Settings, and the emulator's sound on so the voice is in the
+recording. Don't show any real personal data. Upload as an unlisted video and paste the link in
+the form.
+
+| # | Time | Action | What the shot shows |
+|---|---|---|---|
+| 1 | 0–5 s | Open Stretch on **Today**. | The app and a suggested routine with **Start**. |
+| 2 | 5–12 s | Tap **Start**. The player opens; let the first "get into position" line play. | The routine screen, the figure and the spoken cue (audible). |
+| 3 | 12–18 s | Press the emulator's power button to turn the screen off; wait a few seconds, then wake it to the lock screen. | The voice and chimes keep going with the screen off (audible). |
+| 4 | 18–26 s | On the lock screen (or after unlocking, pull down the shade), show the **Routine in progress** notification. | Current stretch and side, "Holding", the live countdown, **Pause** and **Skip**. |
+| 5 | 26–32 s | Tap **Pause** in the notification. | Status changes to "Paused", the countdown stops, sound stops, the button now says **Resume**. |
+| 6 | 32–38 s | Tap **Resume**, then **Skip**. | The routine continues; the notification moves to the next step and the next cue is spoken. |
+| 7 | 38–45 s | Tap the notification to open the app. | It returns to the routine screen at the same step. |
+| 8 | 45–55 s | Tap **End** (or system Back) to finish the routine early, then pull down the shade. | The routine is saved as ended early and the notification is gone: the service has stopped. |
+
+Optional, if time allows (keep the video under 60 s; drop shot 7 first): run a very short
+routine (for example a Quick break with the shortest length) to the end and show the
+notification switch to "Routine complete" and then disappear.
+
+**Pending manual checks before recording:** none of the above has been watched on an emulator
+by the agent; shots 3–8 describe what the code should do. Do a dry run first and fix the
+script if anything looks different.

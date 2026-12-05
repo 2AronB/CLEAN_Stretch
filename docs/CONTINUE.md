@@ -1,5 +1,22 @@
 # Continue here
 
+**2026-12-05 (issue #3, PLAN §8.7):** Progress now shows a small **"Weekly goal met"** note when
+a muscle side reaches this week's goal, e.g. "Hamstrings: both sides" or "Calves: left side".
+It's plain text in a small card above Weekly goals: no confetti, no exclamation marks, no streak
+words, and nothing at all about goals that aren't met (EVIDENCE P-7). Each side is shown once per
+week (Monday start); it stays on screen for that visit and is gone next time. "Met" is recomputed
+from history; only *which sides were already shown, and for which week* is saved, in the small
+settings file (`goals_met_week`, `goals_met_sides`; not restored from backups, so after a restore
+a note may appear once more). Logic: `plan/GoalsMet.kt`; tests: `GoalsMetTest` (met, not met / no
+goal, already shown this week, new week starts fresh, saved-text round trip, wording).
+- **Checks:** Gradle could not be run in this session (the sandbox blocked it), so tests and lint
+  were **not** run by the agent; the burner's gate runs the unit tests afterwards.
+- **Not seen yet (emulator, then phone):** the note appearing after a routine fills a side, not
+  reappearing on the next visit that week, both light/dark and every colour theme, TalkBack
+  reading it, and that nothing shows before setup is done.
+- **Recommendation / assumption:** wording "Weekly goal met" and the spot above the body view were
+  picked as the quietest option; owner to confirm.
+
 **2026-12-05:** Added one catalog JVM test for unique move names and for repeated cue lines
 within each move, ignoring case and surrounding whitespace. It found no duplicates. All 100
 tests passed with the local Gradle 9.9.1 distribution and temporary cache directories because the
@@ -200,7 +217,8 @@ Owner said 2026-11-19: they're using the app and will give feedback when ready.
 2. Agent: emulator walk-through of the D-043 body view, motion checks and new moves (the D-044
    pass covered the player, Today, Setup and reminders).
 2. Owner feedback round from using the app; owner reviews of the new moves (see Owner actions).
-3. Goals tuning (PLAN §8.7): "goal met" moment, optional foam-rolling toggle (not decided).
+3. Goals tuning (PLAN §8.7): "goal met" moment (built 2026-12-05, needs an emulator look),
+   optional foam-rolling toggle (not decided).
 4. More sequence flows where they'd help (e.g. hip circles, ankle circles) — propose first.
 5. Before release (§8.8): clinical review of health conditions (blocks release), screenshots and
    store graphics, content rating, foreground-service declaration, `bundleRelease` with the upload key.

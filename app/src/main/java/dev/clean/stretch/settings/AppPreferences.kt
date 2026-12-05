@@ -1,6 +1,8 @@
 package dev.clean.stretch.settings
 
+import dev.clean.stretch.plan.GoalsMet
 import dev.clean.stretch.plan.ReminderPlan
+import java.time.LocalDate
 import dev.clean.stretch.plan.RoutineKind
 import android.content.Context
 import androidx.core.content.edit
@@ -74,6 +76,23 @@ class AppPreferences(context: Context) {
     var romPromptWeek: Long
         get() = prefs.getLong(KEY_ROM_PROMPT, 0L)
         set(value) { prefs.edit { putLong(KEY_ROM_PROMPT, value) } }
+
+    /**
+     * Muscle sides whose "goal met" note Progress has already shown, and for which week (issue #3).
+     * Not backed up: after a restore the note may show once more, which is harmless.
+     */
+    var goalsMetShown: GoalsMet.Shown
+        get() = GoalsMet.Shown.decode(
+            prefs.getLong(KEY_GOALS_MET_WEEK, Long.MIN_VALUE).takeIf { it != Long.MIN_VALUE }?.let { LocalDate.ofEpochDay(it) },
+            prefs.getString(KEY_GOALS_MET_SIDES, null),
+        )
+        set(value) {
+            prefs.edit {
+                val week = value.week
+                if (week == null) remove(KEY_GOALS_MET_WEEK) else putLong(KEY_GOALS_MET_WEEK, week.toEpochDay())
+                putString(KEY_GOALS_MET_SIDES, value.encode())
+            }
+        }
 
     fun updateDaysPerWeek(days: Int) { daysPerWeek = days; prefs.edit { putInt(KEY_DAYS, days) } }
     fun updateReminders(list: List<ReminderPlan>) {
@@ -153,6 +172,8 @@ class AppPreferences(context: Context) {
         const val KEY_THEME = "theme_mode"
         const val KEY_PALETTE = "palette"
         const val KEY_ROM_PROMPT = "rom_prompt_week"
+        const val KEY_GOALS_MET_WEEK = "goals_met_week"
+        const val KEY_GOALS_MET_SIDES = "goals_met_sides"
         const val KEY_STILL = "still_figures"
         // "plan_cue" (the if-then cue) is no longer read (D-044).
         const val KEY_REMINDERS = "reminders"

@@ -34,7 +34,9 @@ import dev.clean.stretch.catalog.Muscle
 import androidx.compose.material3.Button
 import dev.clean.stretch.data.HistoryDao
 import dev.clean.stretch.data.RomCheckDao
+import androidx.compose.runtime.LaunchedEffect
 import dev.clean.stretch.plan.Dose
+import dev.clean.stretch.plan.GoalsMet
 import dev.clean.stretch.plan.Profile
 import dev.clean.stretch.plan.RomEntry
 import dev.clean.stretch.plan.RomTests
@@ -56,7 +58,17 @@ import androidx.compose.ui.unit.dp
 @OptIn(ExperimentalMaterial3Api::class)
 /** This week's minutes per muscle and side (body view), range of motion and recent sessions, recomputed from saved history. */
 @Composable
-fun ProgressScreen(history: HistoryDao, profile: Profile, daysTarget: Int, romChecks: RomCheckDao, onCheck: (String?) -> Unit, onStretchMuscle: (Muscle) -> Unit) {
+fun ProgressScreen(
+    history: HistoryDao,
+    profile: Profile,
+    daysTarget: Int,
+    romChecks: RomCheckDao,
+    onCheck: (String?) -> Unit,
+    onStretchMuscle: (Muscle) -> Unit,
+    /** What was already shown this week, or null while the saved profile isn't loaded (skip). */
+    goalsMetShown: () -> GoalsMet.Shown? = { null },
+    onGoalsMetShown: (GoalsMet.Shown) -> Unit = {},
+) {
     val romRows by remember { romChecks.observe() }.collectAsState(initial = emptyList())
     val zone = remember { ZoneId.systemDefault() }
     val weekFrom = remember { Stats.weekStartMillis(LocalDate.now(), zone) }
@@ -72,6 +84,20 @@ fun ProgressScreen(history: HistoryDao, profile: Profile, daysTarget: Int, romCh
     val today = remember { LocalDate.now() }
     val streak = remember(days, daysTarget) { Stats.weekStreak(days, today, daysTarget) }
     val daysThisWeek = days.count { !it.isBefore(Stats.weekStart(today)) }
+    // "Goal met" moment (issue #3): sides that reached this week's goal and weren't shown yet this
+    // week. Recomputed from history; only "already shown" is remembered. Stays for this visit.
+    val thisMonday = remember { Stats.weekStart(today) }
+    val thisWeekMinutes = remember(weekSteps) { Stats.minutesByMuscle(weekSteps) }
+    var goalNoteKeys by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    LaunchedEffect(thisWeekMinutes, profile) {
+        val shown = goalsMetShown() ?: return@LaunchedEffect
+        val newly = GoalsMet.newlyMet(thisWeekMinutes, profile, shown, thisMonday)
+        if (newly.isNotEmpty()) {
+            goalNoteKeys = (goalNoteKeys + newly.map { it.key }).distinct()
+            onGoalsMetShown(GoalsMet.afterShowing(shown, newly, thisMonday))
+        }
+    }
+    val goalNote = remember(goalNoteKeys) { GoalsMet.lines(goalNoteKeys.mapNotNull { GoalsMet.SideGoal.fromKey(it) }.toSet()) }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         ScreenTitle("Progress", subtitle = "This week")
@@ -96,6 +122,21 @@ fun ProgressScreen(history: HistoryDao, profile: Profile, daysTarget: Int, romCh
             }
         }
         Spacer(Modifier.height(16.dp))
+        if (goalNote.isNotEmpty()) {
+            // Quiet by design (EVIDENCE P-7): plain text, no animation, nothing about unmet goals.
+            Surface(
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                shape = RoundedCornerShape(20.dp),
+                modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth(),
+            ) {
+                Column(Modifier.padding(horizontal = 20.dp, vertical = 14.dp)) {
+                    Text("Weekly goal met", style = MaterialTheme.typography.titleSmall)
+                    goalNote.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+        }
         Surface(
             color = MaterialTheme.colorScheme.surfaceContainerLow,
             shape = RoundedCornerShape(28.dp),

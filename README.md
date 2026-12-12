@@ -38,3 +38,9 @@ phone, when adding or tuning stretches.
 
 Health wording in the app must follow the claims tiers in
 [docs/EVIDENCE.md](docs/EVIDENCE.md) §11.
+
+## Licence
+
+MIT — see [LICENSE](LICENSE). Third-party parts keep their own licences: the Gradle wrapper
+(`gradlew`, `gradlew.bat`) is Apache 2.0, and the voice clips are made with the Kokoro-82M
+voice model (Apache 2.0; credited in the app's sources list).

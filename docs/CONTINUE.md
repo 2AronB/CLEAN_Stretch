@@ -1,5 +1,10 @@
 # Continue here
 
+**2026-12-12 (licence, docs only):** Added an MIT `LICENSE` (copyright Clean and Clear Apps,
+per the owner's release defaults of 12 Dec) and a **Licence** section in `README.md` that also
+notes the Apache 2.0 Gradle wrapper and the Kokoro-82M voice model credit.
+- **Checks:** docs only; the burner's gate runs the unit tests.
+
 **2026-12-12 (privacy contact, PLAN §8.8, docs only):** `docs/privacy.html` and PLAY_RELEASE §3
 now name the developer **Clean and Clear Apps** and the contact **cleanandclearapps@gmail.com**
 (owner release defaults, 12 Dec); `CONTACT_ADDRESS` is gone and the date is 12 December 2026.

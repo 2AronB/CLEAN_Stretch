@@ -1,5 +1,13 @@
 # Continue here
 
+**2026-12-12 (arm circles halfway direction check, blocked):** The mission was to confirm on an
+emulator that arm circles change direction once around the middle of each side. Code reading
+shows that change **is not built yet**: `MotionPlayer.sessionPose` / `sequencePose`
+(`figure/Motion.kt`) play the same closed loop the whole hold and are never told how long the
+hold is, so the figure keeps circling one way while the voice cue says to switch. Nothing to
+check on a screen until the "play a sequence loop in reverse for the second half" slice lands.
+No code changed; no emulator run.
+
 **2026-12-12 (emulator walk-through retry, blocked):** Another unattended retry of the D-043
 walk-through (see the 2026-12-12 "D-043 emulator pass, partial" entry below) stopped at step one:
 running the SDK's `adb.exe` (even just `adb devices`) and `emulator.exe -list-avds` each needed an

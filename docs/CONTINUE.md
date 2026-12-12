@@ -1,5 +1,13 @@
 # Continue here
 
+**2026-12-12 (emulator walk-through retry, blocked):** Another unattended retry of the D-043
+walk-through (see the 2026-12-12 "D-043 emulator pass, partial" entry below) stopped at step one:
+running the SDK's `adb.exe` (even just `adb devices`) and `emulator.exe -list-avds` each needed an
+approval that nobody was there to give. So the host's memory was not tested, and nothing was seen
+on a screen. No code changed. **To unblock:** run it in an attended session, or allow `adb.exe`
+and `emulator.exe` for unattended runs. Close other apps and run `.\gradlew.bat --stop` first so
+Windows has the emulator's 4 GiB of commit memory free.
+
 **2026-12-12 (notification Pause/Resume icons check, blocked):** The unattended run could not
 start the emulator or ADB because both need an approval that nobody was there to give. So the
 icons were **not seen on a screen**. Code reading only: `RunService.build` adds

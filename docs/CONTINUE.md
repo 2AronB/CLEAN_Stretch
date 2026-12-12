@@ -35,6 +35,12 @@ steps.
   error, look at the PNG (text spacing, whether the three figures read well in their cards), then
   capture the §6.1 screenshots on an emulator with made-up history.
 
+**2026-12-12 (flows A–C emulator check, blocked):** An unattended mission tried to check the
+three new flows and their spoken setup clips on an emulator. Running the SDK's `adb.exe` needed
+a permission approval, and no one was available to give it. Nothing was started, installed or
+changed. The check is still pending. Run it in an attended session, or allow `adb.exe` and
+`emulator.exe` for unattended runs.
+
 **2026-12-12 (sequence flows A–C, PLAN §8):** Added Standing knee circles, Standing hip circles
 and Neck half circles to the library as level-1 standing warm-up moves, with four new offline
 setup clips (Kokoro `af_heart`). Knee circles run on both sides and cue balance support. Hip

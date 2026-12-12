@@ -17,7 +17,7 @@ Play policy pages. Nothing here is legal advice.
 | Accessibility pass (screen reader, large text, touch targets) | Code audit done (icon buttons labelled, pause button labelled); **TalkBack + largest font size on a device to do** |
 | Dependency and SDK updates (lint warnings) | Done 2026-11-13: Gradle 9.9.1, Compose BOM 2026.09.00, Activity 1.13.0, Room 2.8.5, compile/target SDK 37; lint shows no warnings |
 | Foreground service declaration (Play Console → App content) | **Draft for owner review** (§7): "media playback" type, for spoken cues while a routine runs with the screen off (D-037). Video shot list drafted (§7.4); video not recorded yet |
-| Privacy policy published at a public URL | Page ready: `docs/privacy.html` (same text as §3). Owner: replace `CONTACT_ADDRESS`, then publish it (e.g. GitHub Pages from `docs/`) and paste the URL into Play Console |
+| Privacy policy published at a public URL | Page ready: `docs/privacy.html` (same text as §3; contact cleanandclearapps@gmail.com, developer Clean and Clear Apps). Owner: publish it on 2AronB.github.io (one page per app) and paste the URL into Play Console |
 | Version for first release | Set 2026-12-05: `versionName` 1.0.0, `versionCode` 4 (each later upload needs a higher code) |
 | Data safety form | Draft below |
 | Health apps declaration | Draft below |
@@ -72,9 +72,10 @@ Play policy pages. Nothing here is legal advice.
 > about health conditions are used only on your phone, to leave out moves that may not suit
 > you.
 >
-> **Contact:** [owner to add a contact address]. Last updated: [date].
+> **Contact:** Clean and Clear Apps, cleanandclearapps@gmail.com. Last updated: 12 December 2026.
 
-Publishable copy: `docs/privacy.html` (keep the two in step).
+Publishable copy: `docs/privacy.html` (keep the two in step). It is hosted on the owner's shared
+GitHub Pages site, **2AronB.github.io** (one page per app), not from this repo's `docs/`.
 
 ## 4. Data safety form (draft answers)
 

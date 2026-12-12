@@ -1,5 +1,13 @@
 # Continue here
 
+**2026-12-12 (privacy contact, PLAN §8.8, docs only):** `docs/privacy.html` and PLAY_RELEASE §3
+now name the developer **Clean and Clear Apps** and the contact **cleanandclearapps@gmail.com**
+(owner release defaults, 12 Dec); `CONTACT_ADDRESS` is gone and the date is 12 December 2026.
+Both note that the page is hosted on the owner's shared GitHub Pages site **2AronB.github.io**
+(one page per app), not from this repo's `docs/`.
+- **Waiting on the owner:** copy the page to 2AronB.github.io and paste its URL into Play Console.
+- **Checks:** docs only; the burner's gate runs the unit tests.
+
 **2026-12-05 (release polish, PLAN §8.8):** The "routine in progress" notification now shows a
 **pause icon** (two bars, new `ic_pause.xml`) on its Pause button and the play icon only on
 Resume; before, both used the play icon. Version is now **1.0.0, versionCode 4**. Added

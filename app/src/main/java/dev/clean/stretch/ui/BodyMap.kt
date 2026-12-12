@@ -169,7 +169,13 @@ private fun pieces(view: BodyView): List<Triple<Muscle, BodySide, List<Offset>>>
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BodyMap(minutes: Map<Muscle, SideMinutes>, profile: Profile, modifier: Modifier = Modifier, onStretch: ((Muscle) -> Unit)? = null) {
+fun BodyMap(
+    minutes: Map<Muscle, SideMinutes>,
+    profile: Profile,
+    modifier: Modifier = Modifier,
+    lastWeek: Boolean = false,
+    onStretch: ((Muscle) -> Unit)? = null,
+) {
     val scheme = MaterialTheme.colorScheme
     val skin = scheme.surfaceContainerHighest
     val line = scheme.onSurface.copy(alpha = 0.18f)
@@ -202,7 +208,8 @@ fun BodyMap(minutes: Map<Muscle, SideMinutes>, profile: Profile, modifier: Modif
         return ((minutes[m]?.get(side) ?: 0.0) / goal).toFloat().coerceIn(0f, 1f)
     }
 
-    val summary = "Body map of this week's stretching. " + Muscle.entries.filter { it in hasMoves }.joinToString("; ") { m ->
+    val weekLabel = if (lastWeek) "last week's" else "this week's"
+    val summary = "Body map of $weekLabel stretching. " + Muscle.entries.filter { it in hasMoves }.joinToString("; ") { m ->
         val t = minutes[m] ?: SideMinutes()
         "${m.label}: left ${formatMin(t.left)}, right ${formatMin(t.right)} min"
     }

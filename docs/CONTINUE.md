@@ -1,5 +1,33 @@
 # Continue here
 
+**2026-12-12 (D-043 emulator pass, partial):** The Progress figure's accessibility description now
+names the selected week. It previously always said “this week” even while showing last week's
+totals. This came from reading the code; the spoken result still needs an emulator check.
+
+- **Local checks:** All 107 JVM tests passed using Android Studio's JDK, Gradle 9.9.1, and a
+  temporary Gradle home with the owner's dependency cache read-only. Debug lint found 0 errors,
+  0 warnings and 2 hints. Debug packaging succeeded using a disposable debug key, skipping
+  only Gradle's signing validation task because the sandbox denied its lock-file write.
+  Android SDK `apksigner verify` passed on the resulting APK. `git diff --check` passed.
+- **Emulator blocker:** A fresh API 37 test AVD, with snapshots off, failed to start. Windows
+  reported less than 2 GiB of available commit memory against the emulator's 4 GiB requirement,
+  including on a retry with a lower requested RAM size. The SDK's ADB also failed trying to
+  create `\.android` in the sandbox. No owner device or existing emulator data was used.
+  Re-run on the PC with enough memory for the emulator and SDK ADB running under the normal
+  Windows user. The two emulator processes from this pass exited. The sandbox blocked cleanup
+  of the mission-created scratch AVD and logs.
+- **Still to verify in the app:** Tap a muscle in Figure and List, check the totals on both
+  week tabs, and start **Stretch this now**, including with an avoided area. Check that Progress
+  starts in List at the largest font setting and with TalkBack. Run through Back-scratch reach
+  and Neck turn, the five D-043 moves and voice clips, the Back view, and the revised
+  Thread the needle pose. Set a reminder, restart the emulator, and confirm delivery without
+  reopening Stretch. Use a qualifying session to verify **Weekly goal met** appears once for the
+  qualifying sides, is absent on the next visit and before setup, and reads correctly with
+  TalkBack and across the light/dark palettes.
+- **Code finding to reproduce:** **Stretch this now** calculates its displayed estimate with
+  the default hold duration. The player uses the hold duration selected on Today. Compare
+  the estimate and playback when Today is set to 60 seconds.
+
 **2026-12-12 (licence, docs only):** Added an MIT `LICENSE` (copyright Clean and Clear Apps,
 per the owner's release defaults of 12 Dec) and a **Licence** section in `README.md` that also
 notes the Apache 2.0 Gradle wrapper and the Kokoro-82M voice model credit.
@@ -143,7 +171,8 @@ Store checklist and drafts: `docs/PLAY_RELEASE.md`.
 
 **Reminders**: daily, "around" the chosen time (one-shot alarm with a 10-minute window, re-armed
 daily and on every setting change; the notification permission is asked only when it's turned
-on). It's re-armed when the app opens, since the boot permission isn't approved.
+on). The app also re-arms reminders at launch, after Android restarts, and after app updates
+(D-043).
 
 **Data**: on the device only (Room v5 + small settings file). Versioned backup file with
 validated restore, Delete my data, no internet permission, Android auto-backup off.

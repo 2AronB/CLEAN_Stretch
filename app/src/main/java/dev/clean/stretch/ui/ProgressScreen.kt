@@ -163,7 +163,7 @@ fun ProgressScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(16.dp))
-                BodyMap(minutes, profile, onStretch = onStretchMuscle)
+                BodyMap(minutes, profile, lastWeek = lastWeek, onStretch = onStretchMuscle)
             }
         }
         Spacer(Modifier.height(16.dp))

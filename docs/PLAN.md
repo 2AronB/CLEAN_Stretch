@@ -325,23 +325,23 @@ list mode for screen readers, last-week toggle.
 needle's planted hand; forearm rotation was done in D-042. 8.6: `RECEIVE_BOOT_COMPLETED`
 approved and used. Left from §8: 8.1 (owner's phone pass), 8.7 and 8.8.
 
-### Sequence flows: proposal (agent, 2026-12-05) — **proposal awaiting the owner**
-Nothing here is built or approved. It answers CONTINUE.md "Next" item 4 (GitHub issue #4).
+### Sequence flows: proposal (agent, 2026-12-05)
+The owner approved A–E on 2026-12-12. A–C are in the catalog and await the owner's move review.
+D–E and automatic reversal are separate missions. This proposal answers GitHub issue #4.
 
-**What a sequence flow is (verified in code):** `Motion.sequence` (D-043, used only by
-`arm_circles`) loops `stretch` → each sequence pose → back to `stretch` along a smooth curve. It
+**What a sequence flow is (verified in code):** `Motion.sequence` (D-043) loops
+`stretch` → each sequence pose → back to `stretch` along a smooth curve. It
 always loops the **same way round**; there is no "switch direction" in the engine, so a cue like
 arm circles' "Halfway through, switch direction" is voice-only (the figure keeps one direction).
 
-**Today's 12 flowing moves:** cat-cow, torso turns, side reaches, lunge with reach, side leg
+**The 12 flowing moves before A–C:** cat-cow, torso turns, side reaches, lunge with reach, side leg
 swings, leg swings, hip hinge, ankle rocks, ankle pumps, neck nods, arm swings, arm circles. All
 except arm circles are genuine back-and-forth moves, so turning them into sequences would not
 help; the proposals below are **new moves** that add to them.
 
-**Recommendation:** build A–C first (the figure can already show them), then decide on D–E,
-which need one small figure addition. Each new move follows ADDING_STRETCHES.md (pose-preview,
-cues checked against EVIDENCE §11, voice clips, REVIEW_LOG "Not reviewed"). Angles below are
-starting guesses to tune in Pose Studio, not tested values.
+**Implementation order:** A–C use the existing figure. D–E need sideways ankle and wrist controls.
+Each new move follows ADDING_STRETCHES.md (pose-preview, cues checked against EVIDENCE §11, voice
+clips, REVIEW_LOG "Not reviewed"). The table records the original angle proposals.
 
 | | Move (suggested key) | Why a sequence helps | Adds to | Keyframes (stretch → sequence…) | Safety filters | Sources |
 |---|---|---|---|---|---|---|

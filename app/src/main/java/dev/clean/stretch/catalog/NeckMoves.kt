@@ -114,5 +114,38 @@ object NeckMoves {
         ),
     )
 
-    val all: List<Stretch> = listOf(neckFlexion, chinTuck, neckNods, neckSideBend)
+    val neckHalfCircles = run {
+        val relaxed = Pose(nearElbow = 6f, farElbow = 6f)
+        val chinDown = relaxed.copy(head = -28f)
+        Stretch(
+            key = "neck_half_circles",
+            name = "Neck half circles",
+            kind = StretchKind.Dynamic,
+            sided = false,
+            primary = listOf(Muscle.Neck),
+            position = Position.Standing,
+            highlight = setOf(Segment.Neck),
+            summary = "Guide your chin from side to side in a small arc across the front.",
+            cues = listOf(
+                "Stand tall and let your shoulders relax.",
+                "Lower your chin a little, then trace a small arc toward one shoulder.",
+                "Come back through the middle and continue toward the other shoulder.",
+                "Keep it slow and small. Keep your chin down so the arc stays in front.",
+            ),
+            sourceIds = listOf("S3"),
+            motion = Motion(
+                kind = MotionKind.Flow,
+                start = relaxed,
+                stretch = chinDown,
+                sequence = listOf(
+                    relaxed.copy(head = -18f, headTilt = 25f),
+                    chinDown,
+                    relaxed.copy(head = -18f, headTilt = -25f),
+                ),
+                view = View.Front,
+            ),
+        )
+    }
+
+    val all: List<Stretch> = listOf(neckFlexion, chinTuck, neckNods, neckSideBend, neckHalfCircles)
 }

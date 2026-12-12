@@ -519,5 +519,44 @@ object HipMoves {
         ),
     )
 
-    val all: List<Stretch> = listOf(halfKneelingHipFlexor, kneeToChest, butterfly, standingLunge, standingKneeHug, activeLegRaise, gluteBridge, lungeReach, figureFour, wideLegFold, sideLunge, sideLegRaise, recliningButterfly, standingOuterHip, seatedOuterHip, sideLegSwings, seatedFigureFour, pigeon, kneeToOppositeShoulder)
+    val kneeCircles = run {
+        val supported = Pose(
+            nearShoulder = 70f, nearElbow = 20f, farShoulder = 70f, farElbow = 20f,
+            nearHip = 2f, nearKnee = 4f, nearAnkle = 2f,
+            farHip = 2f, farKnee = 4f, farAnkle = 2f,
+        )
+        Stretch(
+            key = "knee_circles",
+            name = "Standing knee circles",
+            kind = StretchKind.Dynamic,
+            sided = true,
+            primary = listOf(Muscle.DeepHip),
+            secondary = listOf(Muscle.Glutes, Muscle.Adductors),
+            position = Position.Standing,
+            highlight = setOf(Segment.NearThigh),
+            summary = "Hold something steady and guide one bent knee up, out and back down.",
+            cues = listOf(
+                "Stand tall and hold a wall or a sturdy chair for balance.",
+                "Lift one bent knee a little in front of you.",
+                "Open it out to the side, then lower your foot under your hip.",
+                "Repeat in small, controlled circles. Keep your body facing forward.",
+            ),
+            sourceIds = listOf("S3", "S4", "S5"),
+            motion = Motion(
+                kind = MotionKind.Flow,
+                start = supported,
+                stretch = supported.copy(nearHip = 58f, nearKnee = 75f),
+                sequence = listOf(
+                    supported.copy(nearHip = 43f, nearKnee = 70f, nearLegOut = 35f, nearLegTurn = 35f),
+                    supported.copy(
+                        nearHip = 13f, nearKnee = 36f, nearAnkle = 18f, nearLegOut = 24f, nearLegTurn = 18f,
+                    ),
+                    supported,
+                ),
+                view = View.Angled,
+            ),
+        )
+    }
+
+    val all: List<Stretch> = listOf(halfKneelingHipFlexor, kneeToChest, butterfly, standingLunge, standingKneeHug, activeLegRaise, gluteBridge, lungeReach, figureFour, wideLegFold, sideLunge, sideLegRaise, recliningButterfly, standingOuterHip, seatedOuterHip, sideLegSwings, seatedFigureFour, pigeon, kneeToOppositeShoulder, kneeCircles)
 }

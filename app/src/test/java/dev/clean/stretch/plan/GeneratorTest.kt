@@ -49,6 +49,20 @@ class GeneratorTest {
     }
 
     @Test
+    fun standingSequenceFlowsRespectProfileLimits() {
+        val flowKeys = setOf("knee_circles", "hip_circles", "neck_half_circles")
+        val standingOnly = Profile(noFloor = true, noKneeling = true)
+        fun allowedFlows(profile: Profile): Set<String> =
+            Generator.allowed(profile, RoutineKind.WarmUp).map { it.key }.toSet().intersect(flowKeys)
+
+        for (condition in listOf(Condition.Pregnancy, Condition.Hypermobility)) {
+            assertEquals(condition.name, flowKeys, allowedFlows(standingOnly.copy(conditions = setOf(condition))))
+        }
+        val osteoporosis = standingOnly.copy(conditions = setOf(Condition.Osteoporosis))
+        assertEquals(flowKeys - "hip_circles", allowedFlows(osteoporosis))
+    }
+
+    @Test
     fun warmUpsUseShortHoldsAndOlderAdultsLongHolds() {
         assertEquals(30, Generator.generate(Profile(), RoutineKind.WarmUp).holdSeconds)
         assertEquals(60, Generator.generate(Profile(olderAdult = true), RoutineKind.Full).holdSeconds)

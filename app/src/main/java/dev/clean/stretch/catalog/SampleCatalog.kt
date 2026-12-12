@@ -39,6 +39,7 @@ object SampleCatalog {
         ShoulderMoves.handsBehindHeadChest, ShoulderMoves.eagleArms,
         ArmMoves.wallTriceps, ArmMoves.towelTriceps,
         ShoulderMoves.armCircles,
+        HipMoves.kneeCircles, BackMoves.hipCircles, NeckMoves.neckHalfCircles,
     )
 
     fun byKey(key: String): Stretch? = all.firstOrNull { it.key == key }

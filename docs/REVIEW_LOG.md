@@ -105,6 +105,9 @@ Statuses: `Not reviewed`, `Changes requested`, `Reviewed`.
 | wall_triceps | Wall triceps stretch | Not reviewed | | | | |
 | towel_triceps | Towel triceps stretch | Not reviewed | | | | |
 | arm_circles | Arm circles | Not reviewed | | | | |
+| knee_circles | Standing knee circles | Not reviewed | | | | |
+| hip_circles | Standing hip circles | Not reviewed | | | | |
+| neck_half_circles | Neck half circles | Not reviewed | | | | |
 
 ## History (append-only)
 
@@ -122,3 +125,4 @@ Statuses: `Not reviewed`, `Changes requested`, `Reviewed`.
 - 2026-11-19 · hands_behind_head_chest, eagle_arms, wall_triceps, towel_triceps · Not reviewed · Added (owner, D-043: at least three main moves per muscle). Chest, shoulders and triceps now have three each. Eagle arms and towel triceps are level 2 (harder versions of cross-body shoulder and overhead triceps).
 - 2026-11-19 · thread_the_needle · Changes requested · Owner approved the planted-hands work (D-043: "Approved to work on this too"). Change made: the support hand rests flat on the floor and the threading arm, shoulder and head rest low on the floor; starting view is now Angled (Front mostly showed the torso). Pose and view only; cues unchanged. Still needs the owner's look and approval.
 - 2026-11-19 · arm_circles · Not reviewed · Added (flowing, shoulders). First move that loops through several positions (forward, up, back, down) with the new sequence flows (PLAN §8.5, D-043).
+- 2026-12-12 · knee_circles, hip_circles, neck_half_circles · Not reviewed · Added (PLAN §8 sequence flows A–C). The hip circle uses torso leans to show the loop. The neck half circle stays in front as an editorial technique choice.

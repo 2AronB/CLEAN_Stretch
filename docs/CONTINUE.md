@@ -1,5 +1,26 @@
 # Continue here
 
+**2026-12-12 (sequence flows A–C, PLAN §8):** Added Standing knee circles, Standing hip circles
+and Neck half circles to the library as level-1 standing warm-up moves, with four new offline
+setup clips (Kokoro `af_heart`). Knee circles run on both sides and cue balance support. Hip
+circles are excluded by the existing osteoporosis rule for repeated spinal rounding. The
+figure shows that loop through small torso leans because the pelvis stays centered. Neck half
+circles keep the chin down and the arc in front, an editorial technique choice. The warm-up
+citations support dynamic movement in general. The osteoporosis filter follows EVIDENCE §9.
+
+- **Local checks:** Viewed all keyframes in Side, Angled, Front, Above and Back using
+  `tools/pose-preview`. Adjusted the lowering knee frame to keep the moving foot clear of
+  the floor. Confirmed that all four clips decode as non-silent mono Ogg Vorbis. All 108 JVM
+  tests passed, including the generator filter test, and debug lint reported 0 errors,
+  0 warnings and 2 hints before the final adjustment to soften the standing knees and avoid
+  straightening past neutral between frames. Re-rendered that pose and reran 43 catalog,
+  review-log, generator and voice tests with the final pose code using JUnit. All passed.
+  Debug packaging ran out of Windows paging memory at `dexBuilderDebug`. The sandbox blocked
+  cleanup of the isolated `clean-stretch-flows-gradle-25032` cache in the Windows temp folder.
+- **Pending review:** All three moves are **Not reviewed**. In the app, check both sides of the
+  knee loop, whether the torso leans read as hip circles, the front-only neck motion, and the
+  sound of the four spoken setup clips.
+
 **2026-12-12 (D-043 emulator pass, partial):** The Progress figure's accessibility description now
 names the selected week. It previously always said “this week” even while showing last week's
 totals. This came from reading the code; the spoken result still needs an emulator check.
@@ -291,8 +312,8 @@ Owner said 2026-11-19: they're using the app and will give feedback when ready.
 2. Owner feedback round from using the app; owner reviews of the new moves (see Owner actions).
 3. Goals tuning (PLAN §8.7): "goal met" moment (built 2026-12-05, needs an emulator look),
    optional foam-rolling toggle (not decided).
-4. More sequence flows where they'd help — **proposed** in PLAN §8 "Sequence flows: proposal";
-   waiting for the owner to pick which to build.
+4. Sequence flows in PLAN §8 "Sequence flows: proposal": the owner approved A–E on 2026-12-12.
+   A–C are built. D–E and automatic reversal are separate missions.
 5. Before release (§8.8): clinical review of health conditions (blocks release), screenshots and
    store graphics, content rating, foreground-service declaration, `bundleRelease` with the upload key.
 

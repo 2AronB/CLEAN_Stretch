@@ -338,5 +338,44 @@ object BackMoves {
         ),
     )
 
-    val all: List<Stretch> = listOf(childsPose, catCow, wallLat, upperBack, overheadReach, puppy, wallAngel, rollUpperBack, standingSideBend, kneeDropTwist, seatedTwist, threadNeedle)
+    val hipCircles = run {
+        val handsOnHips = Pose(
+            nearShoulder = -30f, nearElbow = 100f,
+            farShoulder = -30f, farElbow = 100f,
+            nearHip = 3f, nearKnee = 6f, farHip = 3f, farKnee = 6f,
+            nearLegOut = 7f, farLegOut = 7f,
+        )
+        Stretch(
+            key = "hip_circles",
+            name = "Standing hip circles",
+            kind = StretchKind.Dynamic,
+            sided = false,
+            primary = listOf(Muscle.LowerBack),
+            secondary = listOf(Muscle.Obliques),
+            position = Position.Standing,
+            spinalFlexion = true,
+            highlight = setOf(Segment.Torso),
+            summary = "With your hands on your hips, move your hips slowly in a small circle.",
+            cues = listOf(
+                "Stand with your feet hip-width apart, knees soft and hands on your hips.",
+                "Guide your hips back, to one side, forward, and around to the other side.",
+                "Keep both feet on the floor and make each circle small and easy.",
+            ),
+            sourceIds = listOf("S3", "S4", "S5"),
+            motion = Motion(
+                kind = MotionKind.Flow,
+                start = handsOnHips,
+                // The pelvis stays centered in this figure. Small torso leans show the circle.
+                stretch = handsOnHips.copy(torso = 170f, spine = 6f),
+                sequence = listOf(
+                    handsOnHips.copy(sideBend = 12f),
+                    handsOnHips.copy(torso = 190f, spine = -6f),
+                    handsOnHips.copy(sideBend = -12f),
+                ),
+                view = View.Angled,
+            ),
+        )
+    }
+
+    val all: List<Stretch> = listOf(childsPose, catCow, wallLat, upperBack, overheadReach, puppy, wallAngel, rollUpperBack, standingSideBend, kneeDropTwist, seatedTwist, threadNeedle, hipCircles)
 }

@@ -271,5 +271,40 @@ object ArmMoves {
         ),
     )
 
+    // Sequence flow E (PLAN §8): the sideways wrist value (Pose.nearWristSide) tips the hand toward
+    // the thumb (-, with the palm down) or the little finger (+).
+    val wristCircles = run {
+        val palmsDown = armForward.copy(nearPalm = 90f, farPalm = 90f)
+        Stretch(
+            key = "wrist_circles",
+            name = "Wrist circles",
+            kind = StretchKind.Dynamic,
+            sided = false,
+            primary = listOf(Muscle.Forearms),
+            position = Position.Standing,
+            highlight = setOf(Segment.NearForearm, Segment.FarForearm),
+            summary = "Reach both arms forward, palms down, and slowly circle your hands at the wrists.",
+            cues = listOf(
+                "Stand or sit tall and reach both arms forward, palms down.",
+                "Let your hands drop, then circle them: toward your thumbs, up, toward your little fingers and back down.",
+                "Keep your forearms still. Move only at the wrists.",
+                "Keep the circles slow and comfortable.",
+            ),
+            cautions = listOf("Ease off if you feel tingling or numbness in your hand."),
+            sourceIds = listOf("S3", "S4", "S5"),
+            motion = Motion(
+                kind = MotionKind.Flow,
+                start = Pose(nearElbow = 6f, farElbow = 6f),
+                stretch = palmsDown.copy(nearWrist = -45f, farWrist = -45f),
+                sequence = listOf(
+                    palmsDown.copy(nearWrist = -6f, nearWristSide = -30f, farWrist = -6f, farWristSide = -30f),
+                    palmsDown.copy(nearWrist = 45f, farWrist = 45f),
+                    palmsDown.copy(nearWrist = -6f, nearWristSide = 30f, farWrist = -6f, farWristSide = 30f),
+                ),
+                view = View.Angled,
+            ),
+        )
+    }
+
     val all: List<Stretch> = listOf(overheadTriceps, wristFlexor, wristExtensor, prayerStretch, wallBiceps, standingBiceps, seatedBiceps, wallTriceps, towelTriceps)
 }

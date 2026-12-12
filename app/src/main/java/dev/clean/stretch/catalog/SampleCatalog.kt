@@ -40,6 +40,8 @@ object SampleCatalog {
         ArmMoves.wallTriceps, ArmMoves.towelTriceps,
         ShoulderMoves.armCircles,
         HipMoves.kneeCircles, BackMoves.hipCircles, NeckMoves.neckHalfCircles,
+        // Next (sequence flows D–E): LegMoves.ankleCircles, ArmMoves.wristCircles — add them here and
+        // to their area `all` lists once their voice clips are generated (ADDING_STRETCHES §6).
     )
 
     fun byKey(key: String): Stretch? = all.firstOrNull { it.key == key }

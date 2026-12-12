@@ -327,7 +327,8 @@ approved and used. Left from §8: 8.1 (owner's phone pass), 8.7 and 8.8.
 
 ### Sequence flows: proposal (agent, 2026-12-05)
 The owner approved A–E on 2026-12-12. A–C are in the catalog and await the owner's move review.
-D–E and automatic reversal are separate missions. This proposal answers GitHub issue #4.
+The sideways ankle and wrist values D–E need are in the figure, and both moves are written but
+not yet in the library while their voice clips wait (see CONTINUE.md). Automatic reversal is a separate mission. This proposal answers GitHub issue #4.
 
 **What a sequence flow is (verified in code):** `Motion.sequence` (D-043) loops
 `stretch` → each sequence pose → back to `stretch` along a smooth curve. It

@@ -1,5 +1,24 @@
 # Continue here
 
+**2026-12-12 (sequence flows D–E, partial):** The figure has four new sideways values:
+`nearAnkleSide` / `farAnkleSide` tip the foot so the toes point out (+) or in (−), and
+`nearWristSide` / `farWristSide` tip the hand out (+) or in (−) (thumb side with the palm down).
+All default to 0, so no existing pose changes; Pose Studio gets sliders for them automatically.
+A new unit test (`Figure3dTest.sidewaysAnkleAndWristTipFootAndHandOutOrIn`) checks the
+directions and that foot and hand keep their length. The two moves, `LegMoves.ankleCircles`
+(Standing ankle circles, sided) and `ArmMoves.wristCircles` (Wrist circles), are written but
+**not yet in the library**: this unattended session could not reach the Kokoro voice tool, so
+their setup clips could not be made, and `VoiceLinesTest` would fail.
+
+- **To finish (on the PC):** add both moves to their area `all` lists and to the end of
+  `SampleCatalog.all` (a comment marks the spot), add `"ankle_circles", "wrist_circles"` to the
+  flow keys in `GeneratorTest.standingSequenceFlowsRespectProfileLimits`, follow
+  ADDING_STRETCHES §6 for the three new clips, add both to REVIEW_LOG as Not reviewed, and look
+  at every keyframe with `tools/pose-preview`.
+- **Local checks:** None ran. This session's permissions blocked Gradle, so not even a compile
+  was run here; the burner's `:app:testDebugUnitTest` gate is the first check. Poses were not
+  previewed.
+
 **2026-12-12 (sequence flows A–C, PLAN §8):** Added Standing knee circles, Standing hip circles
 and Neck half circles to the library as level-1 standing warm-up moves, with four new offline
 setup clips (Kokoro `af_heart`). Knee circles run on both sides and cue balance support. Hip

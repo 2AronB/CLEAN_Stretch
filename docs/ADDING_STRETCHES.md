@@ -81,6 +81,8 @@ mirror them.
 | `nearLegTurn` / `farLegTurn` | Turns the leg at the hip; + turns the knee out so a bent knee brings the foot **in** | −40…70 | Butterfly: leg out 55 + leg turn 60, knee 140 |
 | `roll` | Turns the whole body about its long axis through the hip; +90 lies on the far side with the near side up | −90…90 | Side-lying quad: roll 90, seen from Above |
 | `headTurn` | Turns the head to look toward the near side (+) or far side (−); a small nose shows the direction (0 = no nose, as in older poses) | −90…90 | Neck-turn check 22–80 |
+| `nearAnkleSide` / `farAnkleSide` | Tips the foot so the toes point out to the leg's own side (+) or in toward the middle (−) | −30…30 | Ankle circles ±26 (not in the catalog yet) |
+| `nearWristSide` / `farWristSide` | Tips the hand out to the arm's own side (+) or in toward the middle (−); with the palm down that's the little-finger (+) or thumb (−) side. Any non-zero value also draws the hand | −35…35 | Wrist circles ±30 (not in the catalog yet) |
 
 Tips:
 - Twists and side bends happen in the torso; the hips stay square. To make knees fall to one

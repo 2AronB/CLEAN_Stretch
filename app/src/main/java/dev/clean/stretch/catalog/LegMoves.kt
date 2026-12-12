@@ -517,5 +517,43 @@ object LegMoves {
         ),
     )
 
+    // Sequence flow D (PLAN §8): the sideways ankle value (Pose.nearAnkleSide) tips the foot in and out.
+    val ankleCircles = run {
+        val supported = Pose(
+            nearShoulder = 70f, nearElbow = 20f, farShoulder = 70f, farElbow = 20f,
+            nearHip = 24f, nearKnee = 32f,
+            farHip = 2f, farKnee = 4f, farAnkle = 2f,
+        )
+        Stretch(
+            key = "ankle_circles",
+            name = "Standing ankle circles",
+            kind = StretchKind.Dynamic,
+            sided = true,
+            primary = listOf(Muscle.Shins),
+            secondary = listOf(Muscle.Calves),
+            position = Position.Standing,
+            highlight = setOf(Segment.NearShin, Segment.NearFoot),
+            summary = "Hold something steady, lift one foot a little and slowly draw circles with your toes.",
+            cues = listOf(
+                "Stand tall and hold a wall or a sturdy chair for balance.",
+                "Lift one foot just off the floor.",
+                "Point your toes, then draw a slow circle: in, up, out and back down.",
+                "Keep the circles small and smooth. Move only at the ankle.",
+            ),
+            sourceIds = listOf("S3", "S4", "S5"),
+            motion = Motion(
+                kind = MotionKind.Flow,
+                start = supported,
+                stretch = supported.copy(nearAnkle = -32f),
+                sequence = listOf(
+                    supported.copy(nearAnkle = -6f, nearAnkleSide = -26f),
+                    supported.copy(nearAnkle = 20f),
+                    supported.copy(nearAnkle = -6f, nearAnkleSide = 26f),
+                ),
+                view = View.Angled,
+            ),
+        )
+    }
+
     val all: List<Stretch> = listOf(seatedForwardFold, standingQuad, wallCalf, bentKneeCalf, standingHamstring, lyingHamstring, downwardDog, sideLyingQuad, kneelingQuad, towelCalf, calfRaiseHold, rollCalves, rollQuads, legSwings, hipHinge, ankleRocks, standingShin, kneelingShin, anklePumps)
 }

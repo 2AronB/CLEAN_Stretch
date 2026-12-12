@@ -55,7 +55,33 @@ class Figure3dTest {
         assertTrue("fingers up", up.handTips.getValue(Joint.NearHand).y < up[Joint.NearHand].y)
     }
 
-    private val sideways = listOf(PoseParam.SideBend, PoseParam.Twist, PoseParam.NearArmOut, PoseParam.FarArmOut, PoseParam.NearLegOut, PoseParam.FarLegOut, PoseParam.NearLegTurn, PoseParam.FarLegTurn, PoseParam.HeadTilt, PoseParam.NearArmTurn, PoseParam.FarArmTurn, PoseParam.Roll)
+    @Test
+    fun sidewaysAnkleAndWristTipFootAndHandOutOrIn() {
+        assertEquals(Figure3d.solve(Pose()).points, Figure3d.solve(Pose(nearWristSide = 0f, nearAnkleSide = 0f)).points)
+        val lifted = Pose(nearHip = 24f, nearKnee = 32f)
+        fun toeSide(p: Pose, near: Boolean): Float {
+            val f = Figure3d.solve(p)
+            val (ankle, toe) = if (near) Joint.NearAnkle to Joint.NearToe else Joint.FarAnkle to Joint.FarToe
+            assertEquals(Body.FOOT, (f[toe] - f[ankle]).length(), 0.01f)
+            return (f[toe] - f[ankle]).dot(Vec3.Side)
+        }
+        assertEquals(0f, toeSide(lifted, true), 0.01f)
+        assertTrue("near toes out", toeSide(lifted.copy(nearAnkleSide = 26f), true) > 0.3f * Body.FOOT)
+        assertTrue("near toes in", toeSide(lifted.copy(nearAnkleSide = -26f), true) < -0.3f * Body.FOOT)
+        assertTrue("far toes out (far side)", toeSide(Pose(farAnkleSide = 26f), false) < -0.3f * Body.FOOT)
+
+        // Wrist sideways alone draws the hand; with arms forward, - tips it toward the middle.
+        val forward = Pose(nearShoulder = 90f, farShoulder = 90f)
+        assertTrue(Figure3d.solve(forward).handTips.isEmpty())
+        val f = Figure3d.solve(forward.copy(nearWristSide = -30f, farWristSide = -30f))
+        val nearTip = f.handTips.getValue(Joint.NearHand) - f[Joint.NearHand]
+        val farTip = f.handTips.getValue(Joint.FarHand) - f[Joint.FarHand]
+        assertEquals(Body.HAND, nearTip.length(), 0.01f)
+        assertTrue("near hand tips in", nearTip.dot(Vec3.Side) < -0.3f * Body.HAND)
+        assertTrue("far hand tips in", farTip.dot(Vec3.Side) > 0.3f * Body.HAND)
+    }
+
+    private val sideways = listOf(PoseParam.SideBend, PoseParam.Twist, PoseParam.NearArmOut, PoseParam.FarArmOut, PoseParam.NearLegOut, PoseParam.FarLegOut, PoseParam.NearLegTurn, PoseParam.FarLegTurn, PoseParam.HeadTilt, PoseParam.NearArmTurn, PoseParam.FarArmTurn, PoseParam.Roll, PoseParam.NearAnkleSide, PoseParam.FarAnkleSide)
 
     @Test
     fun sideViewMatchesTheOriginal2dFigureForEveryCatalogPose() {

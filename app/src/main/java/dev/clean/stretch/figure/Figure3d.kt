@@ -124,6 +124,13 @@ class Figure3d(
                 head + face.rotate(neckDir, pose.headTurn) * Body.HEAD_RADIUS
             }
 
+            // Unit vector toward [outward] at right angles to both [a] and [b] (unit vectors at right
+            // angles to each other), or null if [outward] lies in their plane.
+            fun sideways(outward: Vec3, a: Vec3, b: Vec3): Vec3? {
+                val v = outward - a * outward.dot(a) - b * outward.dot(b)
+                return if (v.length() < 0.05f) null else v * (1f / v.length())
+            }
+
             // [turn] rotates the arm about the upper arm (shoulder rotation), which changes the
             // direction the elbow bends: with the arm out to the side, +90 bends the forearm up.
             fun arm(root: Vec3, raise: Float, bend: Float, out: Float, turn: Float, sign: Float, outward: Vec3): Pair<Vec3, Vec3> {
@@ -137,13 +144,16 @@ class Figure3d(
 
             // [turn] rotates the leg about the thigh (hip rotation): positive turns the knee out, so a
             // bent knee swings the foot in toward the middle (as in the butterfly stretch).
-            fun leg(root: Vec3, hipAngle: Float, knee: Float, ankle: Float, out: Float, turn: Float, outward: Vec3): Triple<Vec3, Vec3, Vec3> {
+            // [ankleSide] tips the foot so the toes point out to the leg's own side (+) or in (-).
+            fun leg(root: Vec3, hipAngle: Float, knee: Float, ankle: Float, out: Float, turn: Float, outward: Vec3, ankleSide: Float): Triple<Vec3, Vec3, Vec3> {
                 val t = Vec3.dir(hipAngle)
                 val thigh = t * cosd(out) + outward * sind(out)
                 val tPerp = Vec3.dir(hipAngle + 90f).let { if (turn == 0f) it else it.rotate(thigh, -turn * outward.z) }
                 val shin = thigh * cosd(knee) - tPerp * sind(knee)
                 val shinPerp = thigh * sind(knee) + tPerp * cosd(knee)
-                val foot = -shin * sind(ankle) + shinPerp * cosd(ankle)
+                val ahead = -shin * sind(ankle) + shinPerp * cosd(ankle)
+                val lateral = if (ankleSide == 0f) null else sideways(outward, shin, ahead)
+                val foot = if (lateral == null) ahead else ahead * cosd(ankleSide) + lateral * sind(ankleSide)
                 val kneeP = root + thigh * Body.THIGH
                 val ankleP = kneeP + shin * Body.SHIN
                 return Triple(kneeP, ankleP, ankleP + foot * Body.FOOT)
@@ -155,40 +165,44 @@ class Figure3d(
             val (farElbow, farHand) = arm(farArmRoot, pose.farShoulder, pose.farElbow, pose.farArmOut, pose.farArmTurn, -1f, -side)
 
             // A bent wrist adds a hand past the forearm, turned toward the torso's up (+) or down (-).
-            fun handTip(elbow: Vec3, hand: Vec3, wrist: Float): Vec3? {
-                if (wrist == 0f) return null
+            // [wristSide] then tips the hand out to the arm's own side (+) or in toward the middle (-).
+            fun handTip(elbow: Vec3, hand: Vec3, wrist: Float, wristSide: Float, outward: Vec3): Vec3? {
+                if (wrist == 0f && wristSide == 0f) return null
                 val fore = (hand - elbow) * (1f / Body.FOREARM)
                 var perp = up - fore * up.dot(fore)
                 if (perp.length() < 0.05f) perp = fwd - fore * fwd.dot(fore)
                 perp = perp * (1f / perp.length())
-                return hand + (fore * cosd(wrist) + perp * sind(wrist)) * Body.HAND
+                val bent = fore * cosd(wrist) + perp * sind(wrist)
+                val lateral = if (wristSide == 0f) null else sideways(outward, fore, perp)
+                val dir = if (lateral == null) bent else bent * cosd(wristSide) + lateral * sind(wristSide)
+                return hand + dir * Body.HAND
             }
             // Thumb: starts at the wrist and points toward the body's middle when the palm faces
             // down (palm 90), out to the side when it faces up (palm -90).
-            fun thumbTip(elbow: Vec3, hand: Vec3, wrist: Float, palm: Float, outward: Vec3): Vec3? {
-                if (wrist == 0f || palm == 0f) return null
+            fun thumbTip(elbow: Vec3, hand: Vec3, wrist: Float, wristSide: Float, palm: Float, outward: Vec3): Vec3? {
+                if ((wrist == 0f && wristSide == 0f) || palm == 0f) return null
                 val fore = (hand - elbow) * (1f / Body.FOREARM)
                 var medial = -outward - fore * (-outward).dot(fore)
                 if (medial.length() < 0.05f) medial = fwd - fore * fwd.dot(fore)
                 medial = medial * (1f / medial.length())
                 val side = medial.rotate(fore, palm - 90f)
-                val tip = handTip(elbow, hand, wrist) ?: return null
+                val tip = handTip(elbow, hand, wrist, wristSide, outward) ?: return null
                 val handDir = (tip - hand) * (1f / Body.HAND)
                 return hand + (side * 0.85f + handDir * 0.5f) * Body.THUMB
             }
             val rawThumbs = listOfNotNull(
-                thumbTip(nearElbow, nearHand, pose.nearWrist, pose.nearPalm, side)?.let { Joint.NearHand to it },
-                thumbTip(farElbow, farHand, pose.farWrist, pose.farPalm, -side)?.let { Joint.FarHand to it },
+                thumbTip(nearElbow, nearHand, pose.nearWrist, pose.nearWristSide, pose.nearPalm, side)?.let { Joint.NearHand to it },
+                thumbTip(farElbow, farHand, pose.farWrist, pose.farWristSide, pose.farPalm, -side)?.let { Joint.FarHand to it },
             ).toMap()
             val rawTips = listOfNotNull(
-                handTip(nearElbow, nearHand, pose.nearWrist)?.let { Joint.NearHand to it },
-                handTip(farElbow, farHand, pose.farWrist)?.let { Joint.FarHand to it },
+                handTip(nearElbow, nearHand, pose.nearWrist, pose.nearWristSide, side)?.let { Joint.NearHand to it },
+                handTip(farElbow, farHand, pose.farWrist, pose.farWristSide, -side)?.let { Joint.FarHand to it },
             ).toMap()
 
             val nearLegRoot = hip + Vec3.Side * Width3d.LEG_ROOT
             val farLegRoot = hip - Vec3.Side * Width3d.LEG_ROOT
-            val (nearKnee, nearAnkle, nearToe) = leg(nearLegRoot, pose.nearHip, pose.nearKnee, pose.nearAnkle, pose.nearLegOut, pose.nearLegTurn, Vec3.Side)
-            val (farKnee, farAnkle, farToe) = leg(farLegRoot, pose.farHip, pose.farKnee, pose.farAnkle, pose.farLegOut, pose.farLegTurn, -Vec3.Side)
+            val (nearKnee, nearAnkle, nearToe) = leg(nearLegRoot, pose.nearHip, pose.nearKnee, pose.nearAnkle, pose.nearLegOut, pose.nearLegTurn, Vec3.Side, pose.nearAnkleSide)
+            val (farKnee, farAnkle, farToe) = leg(farLegRoot, pose.farHip, pose.farKnee, pose.farAnkle, pose.farLegOut, pose.farLegTurn, -Vec3.Side, pose.farAnkleSide)
 
             val spineControl = (hip + shoulder) * 0.5f - fwd * pose.spine
 

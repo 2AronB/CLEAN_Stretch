@@ -34,6 +34,11 @@ package dev.clean.stretch.figure
  * - [headTurn]: turns the head to look toward the near side (+) or far side (-), as in "look over
  *   your shoulder". 0 = facing ahead and no nose drawn (every older pose); any other value draws a
  *   small nose so the direction shows.
+ * - Ankle "side": tips the foot so the toes point out to the leg's own side (+) or in toward the
+ *   middle (-). 0 = straight ahead (every older pose).
+ * - Wrist "side": tips the hand out to the arm's own side (+) or in toward the body's middle (-).
+ *   With the palm down that is the little-finger side (+) or the thumb side (-). Any non-zero
+ *   value also draws the hand, even with the wrist itself at 0.
  *
  * "Near" limbs face the viewer and are drawn in front; "far" limbs are drawn behind.
  */
@@ -69,6 +74,10 @@ data class Pose(
     val nearPalm: Float = 0f,
     val farPalm: Float = 0f,
     val headTurn: Float = 0f,
+    val nearAnkleSide: Float = 0f,
+    val farAnkleSide: Float = 0f,
+    val nearWristSide: Float = 0f,
+    val farWristSide: Float = 0f,
 ) {
     fun lerp(to: Pose, t: Float): Pose = Pose(
         torso = mix(torso, to.torso, t),
@@ -102,6 +111,10 @@ data class Pose(
         nearPalm = mix(nearPalm, to.nearPalm, t),
         farPalm = mix(farPalm, to.farPalm, t),
         headTurn = mix(headTurn, to.headTurn, t),
+        nearAnkleSide = mix(nearAnkleSide, to.nearAnkleSide, t),
+        farAnkleSide = mix(farAnkleSide, to.farAnkleSide, t),
+        nearWristSide = mix(nearWristSide, to.nearWristSide, t),
+        farWristSide = mix(farWristSide, to.farWristSide, t),
     )
 
     operator fun get(param: PoseParam): Float = param.read(this)
@@ -169,4 +182,8 @@ enum class PoseParam(
     NearPalm("Near palm", "nearPalm", -90f, 90f, { it.nearPalm }, { p, v -> p.copy(nearPalm = v) }),
     FarPalm("Far palm", "farPalm", -90f, 90f, { it.farPalm }, { p, v -> p.copy(farPalm = v) }),
     HeadTurn("Head turn", "headTurn", -90f, 90f, { it.headTurn }, { p, v -> p.copy(headTurn = v) }),
+    NearAnkleSide("Near ankle sideways", "nearAnkleSide", -40f, 40f, { it.nearAnkleSide }, { p, v -> p.copy(nearAnkleSide = v) }),
+    FarAnkleSide("Far ankle sideways", "farAnkleSide", -40f, 40f, { it.farAnkleSide }, { p, v -> p.copy(farAnkleSide = v) }),
+    NearWristSide("Near wrist sideways", "nearWristSide", -45f, 45f, { it.nearWristSide }, { p, v -> p.copy(nearWristSide = v) }),
+    FarWristSide("Far wrist sideways", "farWristSide", -45f, 45f, { it.farWristSide }, { p, v -> p.copy(farWristSide = v) }),
 }

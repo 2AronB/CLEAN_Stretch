@@ -65,14 +65,19 @@ object Easing {
 
 object MotionPlayer {
 
-    /** The pose while holding a stretch, [tMs] after the hold began (after entering). */
-    fun holdPose(motion: Motion, tMs: Long): Pose = when (motion.kind) {
+    /**
+     * The pose while holding a stretch, [tMs] after the hold began (after entering).
+     * [reverseAfterMs]: for a sequence flow, roughly when to switch direction (see [sequenceTime]);
+     * null keeps one direction throughout.
+     */
+    fun holdPose(motion: Motion, tMs: Long, reverseAfterMs: Long? = null): Pose = when (motion.kind) {
         MotionKind.Hold -> {
             val deep = motion.deep ?: motion.stretch.copy(spine = motion.stretch.spine - 2f, head = motion.stretch.head + 1.5f)
             motion.stretch.lerp(deep, Easing.breath(tMs))
         }
         MotionKind.Flow -> if (motion.sequence.isNotEmpty()) {
-            val pose = sequencePose(listOf(motion.stretch) + motion.sequence, tMs)
+            val frames = listOf(motion.stretch) + motion.sequence
+            val pose = sequencePose(frames, sequenceTime(frames.size, tMs, reverseAfterMs))
             if (motion.pins.isEmpty()) pose else Ik.pin(pose, motion.stretch, Ik.targets(motion.stretch, motion.pins))
         } else {
             val other = motion.deep ?: motion.start
@@ -84,13 +89,30 @@ object MotionPlayer {
         }
     }
 
-    /** Enter from the start position, then hold. Used by the routine player. */
-    fun sessionPose(motion: Motion, tMs: Long, reducedMotion: Boolean): Pose {
+    /**
+     * Enter from the start position, then hold. Used by the routine player. [stepMs] is the planned
+     * length of the step (entering included); when given, a sequence flow switches direction about
+     * halfway through it, to match "Halfway through, switch direction" cues.
+     */
+    fun sessionPose(motion: Motion, tMs: Long, reducedMotion: Boolean, stepMs: Long? = null): Pose {
         if (reducedMotion) return motion.stretch
         if (tMs < Timing.ENTER_MS) {
             return motion.start.lerp(motion.stretch, Easing.inOutCubic(tMs.toFloat() / Timing.ENTER_MS))
         }
-        return holdPose(motion, tMs - Timing.ENTER_MS)
+        return holdPose(motion, tMs - Timing.ENTER_MS, stepMs?.let { it / 2 - Timing.ENTER_MS })
+    }
+
+    /**
+     * Where to be in a sequence loop of [positions] frames, [tMs] into the hold. Before the switch
+     * the loop plays forwards; after it, backwards. The switch happens at the end of the whole loop
+     * nearest to [reverseAfterMs] (at least one loop in), where the figure is back at the stretch
+     * position, so the pose never jumps. A Catmull-Rom loop follows the same path either way.
+     */
+    fun sequenceTime(positions: Int, tMs: Long, reverseAfterMs: Long?): Long {
+        if (reverseAfterMs == null) return tMs
+        val loop = Timing.sequenceStepMs(positions) * positions
+        val switchAt = maxOf(1L, (reverseAfterMs + loop / 2) / loop) * loop
+        return if (tMs <= switchAt) tMs else 2 * switchAt - tMs
     }
 
     /** Looping preview used in lists and detail screens: enter, hold, return, pause. */

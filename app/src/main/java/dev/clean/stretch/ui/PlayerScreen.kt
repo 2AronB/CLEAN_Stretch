@@ -179,7 +179,8 @@ fun PlayerScreen(route: Route.Player, prefs: AppPreferences, saver: SessionSaver
     // its start position for the 3-2-1 (D-044). Switching sides just shows the start position.
     val sideSwitch = step.setup && index > 0 && steps[index - 1].stretch.key == step.stretch.key
     val pose = when {
-        !step.setup -> MotionPlayer.sessionPose(step.stretch.motion, t, reduced)
+        // Planned length, not extended time, so adding time never flips the direction back.
+        !step.setup -> MotionPlayer.sessionPose(step.stretch.motion, t, reduced, stepMs = step.baseMs)
         reduced -> step.stretch.motion.stretch
         sideSwitch || t >= Timing.DEMO_LOOP_MS -> step.stretch.motion.start
         else -> MotionPlayer.demoPose(step.stretch.motion, t, reducedMotion = false)

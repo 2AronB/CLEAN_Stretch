@@ -1,5 +1,20 @@
 # Continue here
 
+**2026-12-12 (sequence flows, reverse for the second half, PLAN §8):** In the routine player, every
+sequence flow (arm circles, knee circles, hip circles, neck half circles) now plays its loop
+backwards after about half the planned step, to match "Halfway through, switch direction".
+`MotionPlayer.sessionPose` takes the step's planned length (`stepMs`); `sequenceTime` switches at
+the end of the whole loop nearest halfway (never before the first loop), when the figure is back
+at the stretch position, so the pose does not jump. Added time ("+30 s") is ignored, so the
+direction never flips back. Library previews and setup demos still play forwards only.
+
+- **Checks:** Added five JVM tests in `FigureTest` (one direction without a step length,
+  backwards after the switch, switch rounding and the one-loop minimum, two-position flows
+  unchanged). The mission sandbox blocked running Gradle, so **these tests were not run here**;
+  the burner's `:app:testDebugUnitTest` gate runs them before pushing.
+- **Pending manual check:** On the emulator, watch arm circles in a routine: the direction should
+  change once around the middle of each side, with a brief turn-around at the stretch position.
+
 **2026-12-12 (sequence flows A–C, PLAN §8):** Added Standing knee circles, Standing hip circles
 and Neck half circles to the library as level-1 standing warm-up moves, with four new offline
 setup clips (Kokoro `af_heart`). Knee circles run on both sides and cue balance support. Hip

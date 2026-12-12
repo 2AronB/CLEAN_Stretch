@@ -85,6 +85,55 @@ class FigureTest {
         assertEquals(-10f, MotionPlayer.holdPose(m, Timing.FLOW_HALF_MS * 2).spine, 0.001f)
     }
 
+    private val circle = Motion(
+        MotionKind.Flow, Pose.Standing, Pose(spine = 10f),
+        sequence = listOf(Pose(spine = 0f, nearHip = 10f), Pose(spine = -10f), Pose(spine = 0f, nearHip = -10f)),
+    )
+    private val circleLoopMs = Timing.sequenceStepMs(4) * 4
+
+    @Test
+    fun sequenceFlowKeepsOneDirectionWithoutAStepLength() {
+        for (t in listOf(0L, 500L, circleLoopMs * 3 + 700)) {
+            assertEquals(MotionPlayer.holdPose(circle, t % circleLoopMs), MotionPlayer.holdPose(circle, t))
+        }
+    }
+
+    @Test
+    fun sequenceFlowPlaysBackwardsAfterAboutHalfway() {
+        val switchAt = circleLoopMs * 3
+        val stepMs = 2 * (switchAt + Timing.ENTER_MS)
+        // Before the switch it matches the forward loop; after it, the forward loop mirrored in time.
+        val before = Timing.ENTER_MS + switchAt - 300
+        assertEquals(MotionPlayer.holdPose(circle, switchAt - 300), MotionPlayer.sessionPose(circle, before, false, stepMs))
+        for (d in listOf(300L, 1200L, circleLoopMs + 50)) {
+            val after = MotionPlayer.sessionPose(circle, Timing.ENTER_MS + switchAt + d, false, stepMs)
+            assertEquals(MotionPlayer.holdPose(circle, switchAt - d), after)
+        }
+        // At the switch the figure is back at the stretch position, so nothing jumps.
+        assertEquals(10f, MotionPlayer.sessionPose(circle, Timing.ENTER_MS + switchAt, false, stepMs).spine, 0.001f)
+        // Second position (nearHip 10) comes one step in going forwards, the last one (nearHip -10) going backwards.
+        val step = Timing.sequenceStepMs(4)
+        assertEquals(10f, MotionPlayer.sessionPose(circle, Timing.ENTER_MS + step, false, stepMs).nearHip, 0.001f)
+        assertEquals(-10f, MotionPlayer.sessionPose(circle, Timing.ENTER_MS + switchAt + step, false, stepMs).nearHip, 0.001f)
+    }
+
+    @Test
+    fun sequenceSwitchIsAtAWholeLoopNearHalfwayAndNeverBeforeTheFirst() {
+        assertEquals(circleLoopMs * 2 + 1, MotionPlayer.sequenceTime(4, circleLoopMs * 2 + 1, circleLoopMs * 2 + circleLoopMs * 2 / 3))
+        assertEquals(circleLoopMs * 2 - 1, MotionPlayer.sequenceTime(4, circleLoopMs * 2 + 1, circleLoopMs * 2 - circleLoopMs / 3))
+        // A very short hold still finishes one forward loop first.
+        assertEquals(circleLoopMs - 100, MotionPlayer.sequenceTime(4, circleLoopMs + 100, -500))
+        assertEquals(circleLoopMs - 100, MotionPlayer.sequenceTime(4, circleLoopMs - 100, 0))
+    }
+
+    @Test
+    fun twoPositionFlowIgnoresTheStepLength() {
+        val m = Motion(MotionKind.Flow, Pose.Standing, Pose(spine = -10f), Pose(spine = 10f))
+        for (t in listOf(Timing.ENTER_MS + 100, 20_000L, 45_000L)) {
+            assertEquals(MotionPlayer.sessionPose(m, t, false), MotionPlayer.sessionPose(m, t, false, stepMs = 30_000))
+        }
+    }
+
     @Test
     fun poseStudioCopyOmitsDefaultsAndRoundTripsValues() {
         assertEquals("Pose()", Pose().toKotlin())

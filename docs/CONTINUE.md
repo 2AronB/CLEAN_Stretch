@@ -1,5 +1,16 @@
 # Continue here
 
+**2026-12-12 (notification Pause/Resume icons check, blocked):** The unattended run could not
+start the emulator or ADB because both need an approval that nobody was there to give. So the
+icons were **not seen on a screen**. Code reading only: `RunService.build` adds
+"Pause" with `ic_pause` while running and "Resume" with `ic_play` while paused. Every
+`RunSession` action, including `togglePause` (in-app or from the notification), refreshes the
+notification through `RunService.update`, so the icon should swap on each tap. No code changed.
+
+- **Still to do on the PC (emulator, not the phone):** start a routine, allow notifications,
+  pull down the shade and confirm the pause icon, tap Pause and confirm the play icon labelled
+  Resume, then resume (from the notification and from the app) and confirm it swaps back each time.
+
 **2026-12-12 (store images, PLAN §8.8, partial):** Added a `feature` mode to
 `tools/pose-preview/PosePreview.kt` that draws a draft 1024×500 Play feature graphic with the
 app's own figure code and light-theme colours (`out/feature_graphic_1024x500.png`). It shows the

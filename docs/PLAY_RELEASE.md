@@ -21,7 +21,7 @@ Play policy pages. Nothing here is legal advice.
 | Version for first release | Set 2026-12-05: `versionName` 1.0.0, `versionCode` 4 (each later upload needs a higher code) |
 | Data safety form | Draft below |
 | Health apps declaration | Draft below |
-| Store listing text, screenshots, icon, feature graphic | Draft text below; images to do |
+| Store listing text, screenshots, icon, feature graphic | Draft text below; feature-graphic generator and screenshot plan in §6.1, images not yet captured |
 | Content rating questionnaire | To do (expect "Everyone") |
 | Target audience: adults (not designed for children) | To confirm |
 | Owner acceptance run on phone (PLAN §5 examples) | To do |
@@ -117,6 +117,32 @@ count you down, and a simple animated figure shows each move.
 Stretch is a CLEAN app: no ads, no trackers, no accounts, no subscriptions and no internet
 permission. Everything stays on your phone. Sources are credited in the app. Stretch is not
 medical advice.
+
+### 6.1 Store images (draft, not yet captured)
+
+**Feature graphic (1024 × 500, required).** Draft generator added 2026-12-12:
+`tools\pose-preview\build-and-run.ps1 feature` writes
+`tools\pose-preview\out\feature_graphic_1024x500.png` (git-ignored). It draws with the app's own
+figure code and light-theme colours: the name "Stretch", the short description above,
+"Offline · No ads · No account", and three moves (standing side bend, overhead reach, knee
+circles) at their stretch pose in rounded cards. No personal data, no health claims. **Not yet
+rendered or checked**: the mission's sandbox could not run the tool. Copy the PNG somewhere
+permanent (e.g. `docs/store/`) once the owner likes it.
+
+**Phone screenshots (2–8, 16:9 or 9:16, 320–3840 px per side).** Capture on an emulator (never
+the owner's phone) with a fresh test profile that has finished setup, using made-up history
+only, in the light theme and default font, status bar tidied
+(`adb shell settings put global sysui_demo_allowed 1` then demo mode), with
+`adb exec-out screencap -p > shot.png`. Suggested set, in listing order:
+
+1. Today: a generated routine for a goal, showing the time estimate and the move list
+2. Player: a hold in progress with the animated figure, countdown and highlighted muscles
+3. Library: a move's detail with its steps, the easier/harder version and the source credit
+4. Progress: the body figure with weekly area totals (sample sessions only)
+5. Setup: avoiding an area / health conditions step (shows that limits are respected)
+6. Reminders and the "CLEAN" privacy promise (no ads, no account, data stays on the phone)
+
+Keep captions, if any, within EVIDENCE §11 claims tiers.
 
 ## 7. Foreground service declaration (draft, issue #5)
 

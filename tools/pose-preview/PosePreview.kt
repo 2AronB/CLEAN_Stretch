@@ -39,8 +39,8 @@ private fun mix(a: Color, b: Color, t: Float, alpha: Float): Color {
     return Color(ch(a.red, b.red), ch(a.green, b.green), ch(a.blue, b.blue), (alpha * 255).toInt().coerceIn(0, 255))
 }
 
-private fun Graphics2D.paint(s: Shape) {
-    color = mix(inks.getValue(s.ink), paper, s.fade, s.alpha)
+private fun Graphics2D.paint(s: Shape, palette: Map<Ink, Color> = inks, background: Color = paper) {
+    color = mix(palette.getValue(s.ink), background, s.fade, s.alpha)
     when (s) {
         is Shape.Poly -> {
             val p = Path2D.Float().apply { s.points.forEachIndexed { i, v -> if (i == 0) moveTo(v.x, v.y) else lineTo(v.x, v.y) }; closePath() }
@@ -125,5 +125,78 @@ fun main(args: Array<String>) {
         g.dispose()
         ImageIO.write(img, "png", File(outDir, "rom_${t.key}.png"))
     }
-    println("Wrote ${stretches.size + roms.size} previews to ${outDir.path}")
+    val feature = if ("feature" in only) { drawFeatureGraphic(outDir); 1 } else 0
+    println("Wrote ${stretches.size + roms.size + feature} previews to ${outDir.path}")
+}
+
+// ---- Draft Play Store feature graphic (1024 x 500), run with the key "feature". ----
+// Colours are the app's light theme (ui/theme/Theme.kt) put through the same mixing as
+// figureColors() in ui/figure/FigureView.kt, so the figures look as they do in the app.
+
+private fun rgb(hex: Int) = Color(hex shr 16 and 0xFF, hex shr 8 and 0xFF, hex and 0xFF)
+private fun lerp(a: Color, b: Color, t: Float) = mix(a, b, t, 1f)
+
+private val appBackground = rgb(0xFFF8F5)   // surface / background
+private val appOnSurface = rgb(0x221A16)
+private val appOnSurfaceVariant = rgb(0x53433D)
+private val appPrimary = rgb(0xA0461C)
+private val appTertiary = rgb(0x4E6A3A)
+private val appOutlineVariant = rgb(0xD8C2B9)
+private val appCard = rgb(0xF8EBE5)         // surfaceContainer
+
+private fun appInks(background: Color): Map<Ink, Color> {
+    val floor = lerp(appOutlineVariant, background, 0.2f)
+    return mapOf(
+        Ink.Floor to lerp(background, floor, 0.14f),
+        Ink.Grid to lerp(background, floor, 0.38f),
+        Ink.Mat to lerp(background, floor, 0.34f),
+        Ink.MatEdge to lerp(background, floor, 0.62f),
+        Ink.Shadow to lerp(background, floor, 0.78f),
+        Ink.Prop to lerp(appOutlineVariant, background, 0.35f),
+        Ink.Body to lerp(appOnSurface, appPrimary, 0.35f),
+        Ink.Highlight to appTertiary,
+        Ink.Outline to lerp(Color.BLACK, appPrimary, 0.1f),
+    )
+}
+
+private fun drawFeatureGraphic(outDir: File) {
+    val w = 1024; val h = 500
+    val img = BufferedImage(w, h, BufferedImage.TYPE_INT_RGB)
+    val g = img.createGraphics()
+    g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
+    g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON)
+    g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE)
+    g.color = appBackground; g.fillRect(0, 0, w, h)
+
+    // Left: name and the store short description (PLAY_RELEASE.md), no health claims.
+    g.color = appPrimary; g.fillRoundRect(56, 150, 64, 8, 8, 8)
+    g.color = appOnSurface; g.font = Font(Font.SANS_SERIF, Font.BOLD, 64)
+    g.drawString("Stretch", 52, 236)
+    g.color = appOnSurfaceVariant; g.font = Font(Font.SANS_SERIF, Font.PLAIN, 24)
+    g.drawString("Hands-free stretching routines", 56, 284)
+    g.drawString("that fit your goals.", 56, 316)
+    g.color = appPrimary; g.font = Font(Font.SANS_SERIF, Font.BOLD, 18)
+    g.drawString("Offline  ·  No ads  ·  No account", 56, 362)
+
+    // Right: three moves at their "stretch" keyframe, each in a rounded card.
+    val wanted = listOf("standing_side_bend", "overhead_reach", "knee_circles")
+    val picks = (wanted.mapNotNull { k -> SampleCatalog.all.firstOrNull { it.key == k } } +
+        SampleCatalog.all).distinctBy { it.key }.take(3)
+    val cardW = 186; val cardH = 340; val gap = 14
+    val x0 = w - 40 - 3 * cardW - 2 * gap; val y0 = (h - cardH) / 2
+    val inks = appInks(appCard)
+    picks.forEachIndexed { i, s ->
+        val poses = MotionPlayer.keyframes(s.motion)
+        val pose = poses[minOf(1, poses.size - 1)]
+        val stage = Stage.of(poses, s.motion.view.camera, s.prop?.toStageProp())
+        val x = x0 + i * (cardW + gap)
+        val sub = g.create(x, y0, cardW, cardH) as Graphics2D
+        sub.clip(java.awt.geom.RoundRectangle2D.Float(0f, 0f, cardW.toFloat(), cardH.toFloat(), 36f, 36f))
+        sub.color = appCard; sub.fillRect(0, 0, cardW, cardH)
+        FigureDrawing.shapes(pose, stage, s.highlight, cardW.toFloat(), cardH.toFloat())
+            .forEach { sub.paint(it, inks, appCard) }
+        sub.dispose()
+    }
+    g.dispose()
+    ImageIO.write(img, "png", File(outDir, "feature_graphic_1024x500.png"))
 }

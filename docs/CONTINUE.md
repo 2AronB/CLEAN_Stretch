@@ -1,5 +1,21 @@
 # Continue here
 
+**2026-12-12 (store images, PLAN §8.8, partial):** Added a `feature` mode to
+`tools/pose-preview/PosePreview.kt` that draws a draft 1024×500 Play feature graphic with the
+app's own figure code and light-theme colours (`out/feature_graphic_1024x500.png`). It shows the
+name, the store short description, "Offline · No ads · No account" and three moves in cards. The
+preview painter now takes an optional palette; normal previews are unchanged. PLAY_RELEASE
+§6.1 now has the feature-graphic notes and a six-shot screenshot plan with emulator capture
+steps.
+
+- **Local checks:** none ran. The unattended sandbox needed approval to run the emulator, ADB,
+  Python and the pose-preview script, so the new Kotlin code was **not compiled or rendered**
+  and no screenshots were captured. The tool is outside the Gradle build, so the unit-test gate
+  does not cover it.
+- **To do on the PC:** run `.\tools\pose-preview\build-and-run.ps1 feature`, fix any compile
+  error, look at the PNG (text spacing, whether the three figures read well in their cards), then
+  capture the §6.1 screenshots on an emulator with made-up history.
+
 **2026-12-12 (sequence flows A–C, PLAN §8):** Added Standing knee circles, Standing hip circles
 and Neck half circles to the library as level-1 standing warm-up moves, with four new offline
 setup clips (Kokoro `af_heart`). Knee circles run on both sides and cue balance support. Hip

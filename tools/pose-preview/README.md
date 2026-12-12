@@ -24,3 +24,6 @@ KOTLIN_LIB=/path/to/gradle/lib tools/pose-preview/build-and-run.sh [key ...]
 ```
 
 Images land in `tools/pose-preview/out/` (git-ignored).
+
+The key `feature` instead draws a draft Play Store feature graphic,
+`out/feature_graphic_1024x500.png`, in the app's own light-theme colours (see PLAY_RELEASE §6.1).
